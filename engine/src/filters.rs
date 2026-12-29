@@ -303,8 +303,12 @@ fn is_plain(selector: &str) -> bool {
         ":shadow(",
         ":nth-ancestor(",
     ];
+    let count = |c: char| selector.matches(c).count();
     !selector.is_empty()
         && !selector.contains(['{', '}'])
+        // An open bracket would swallow the rules that follow.
+        && count('(') == count(')')
+        && count('[') == count(']')
         && !EXTRA.iter().any(|e| selector.contains(e))
 }
 
@@ -339,6 +343,20 @@ youtube.*##.any-country";
             "||doubleclick.net^$third-party\n||youtube.com/pagead/\n/banner/ad.\n*_ad_$media,domain=youtube.com,3p\n\
              ##ytd-ad-slot-renderer\n##.both\n##.any-country\n"
         );
+    }
+
+    #[test]
+    fn the_manifest_allows_the_same_addresses() {
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../../extension/manifest.json")).unwrap();
+        let allowed: Vec<_> = manifest["permissions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|p| p.as_str()?.strip_prefix("https://")?.strip_suffix("/*"))
+            .map(|host| host.trim_start_matches("*."))
+            .collect();
+        assert_eq!(allowed, HOSTS);
     }
 
     #[test]
@@ -379,7 +397,7 @@ youtube.com##.e";
 
     #[test]
     fn selectors_css_cannot_read_do_not_reach_the_stylesheet() {
-        let rules = "##.toast:has-text(/interruptions/)\n##.a:upward(2)\n##.a:style(color: red)\n##.a{}*\n##.a:has(> .b)";
+        let rules = "##.toast:has-text(/interruptions/)\n##.a:upward(2)\n##.a:style(color: red)\n##.a{}*\n##.a:is(.b\n##.a:has(> .b)";
         let page = PageRules::new(&rules.lines().collect::<Vec<_>>());
         assert_eq!(page.hide, [".a:has(> .b)"]);
         assert_eq!(

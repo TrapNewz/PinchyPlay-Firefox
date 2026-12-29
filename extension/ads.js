@@ -73,19 +73,17 @@ async function download(path) {
   throw problem;
 }
 
-/** Each list says how often to look for news. uBlock Origin keeps to the same line. */
+/** Each list says how often to look for news. uBlock Origin keeps to the same lines. */
 function freshFor(text) {
-  const [, count, unit] = /^! (?:Diff-)?Expires: *(\d+) *(minute|hour|day)/m.exec(newestFirst(text)) ?? [];
-  const length = { minute: HOUR / 60, hour: HOUR, day: 24 * HOUR }[unit];
-  return Math.max(HOUR, length ? count * length : 24 * HOUR);
-}
-const newestFirst = (text) => {
   const head = text.slice(0, 2000);
-  return `${/^! Diff-Expires:.*/m.exec(head)?.[0] ?? ""}\n${head}`;
-};
+  const [, count, unit] =
+    /^! Diff-Expires: *(\d+) *(minute|hour|day)/m.exec(head) ?? /^! Expires: *(\d+) *(minute|hour|day)/m.exec(head) ?? [];
+  const length = { minute: HOUR / 60, hour: HOUR, day: 24 * HOUR }[unit] ?? 0;
+  return Math.max(HOUR, count * length || 24 * HOUR);
+}
 
-/** Code that runs these scriptlets, for the page's own world or the extension's. */
-async function scriptletCode(calls, world) {
+/** Code that runs these scriptlets, for each of the two worlds they can belong to. */
+async function scriptletCode(calls) {
   const [{ builtinScriptlets }, { ArglistParser }] = await Promise.all([
     import("./ublock/resources/scriptlets.js"),
     import("./ublock/arglist-parser.js"),
@@ -107,20 +105,24 @@ async function scriptletCode(calls, world) {
     return parts;
   };
 
-  const functions = new Map();
-  const need = (scriptlet) => {
+  const worlds = { MAIN: { functions: new Map(), runs: [] }, ISOLATED: { functions: new Map(), runs: [] } };
+  const need = (scriptlet, functions) => {
     if (!scriptlet || functions.has(scriptlet.name)) return;
     functions.set(scriptlet.name, scriptlet.fn.toString());
-    for (const name of scriptlet.dependencies ?? []) need(known.get(name));
+    for (const name of scriptlet.dependencies ?? []) need(known.get(name), functions);
   };
-  const runs = [];
   for (const call of calls) {
     const [token, ...values] = split(call);
     const scriptlet = known.get(`${token}.js`);
-    if (!scriptlet || (scriptlet.world ?? "MAIN") !== world) continue;
-    need(scriptlet);
+    // Newer than the scriptlets that came with this version of RustTube.
+    if (!scriptlet) continue;
+    const { functions, runs } = worlds[scriptlet.world ?? "MAIN"];
+    need(scriptlet, functions);
     runs.push(`try { ${scriptlet.fn.name}(${values.map((value) => JSON.stringify(value)).join(", ")}); } catch {}`);
   }
-  if (!runs.length) return "";
-  return `(() => {\nconst scriptletGlobals = {};\n${[...functions.values()].join("\n")}\n${runs.join("\n")}\n})();`;
+  const code = ({ functions, runs }) =>
+    runs.length
+      ? `(() => {\nconst scriptletGlobals = {};\n${[...functions.values()].join("\n")}\n${runs.join("\n")}\n})();`
+      : "";
+  return { MAIN: code(worlds.MAIN), ISOLATED: code(worlds.ISOLATED) };
 }

@@ -122,6 +122,24 @@ mod tests {
     }
 
     #[test]
+    fn every_switch_is_in_the_settings_window() {
+        let window = [
+            include_str!("../../extension/popup.js"),
+            include_str!("../../extension/popup.html"),
+        ]
+        .concat();
+        let Ok(Value::Object(all)) = serde_json::to_value(Settings::default()) else {
+            panic!("settings are not an object");
+        };
+        for (key, _) in all.iter().filter(|(_, value)| value.is_boolean()) {
+            assert!(
+                window.contains(&format!("\"{key}\"")),
+                "{key} has no switch"
+            );
+        }
+    }
+
+    #[test]
     fn survives_a_round_trip() {
         let changed = Settings {
             color: Color::Mocha,

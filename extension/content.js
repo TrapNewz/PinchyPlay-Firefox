@@ -30,16 +30,23 @@
     watcher?.disconnect();
     for (const element of document.querySelectorAll("[rt-ad]")) element.removeAttribute("rt-ad");
     if (!rules.length) return;
-    const tests = rules.map(([selector, text]) => {
-      const [, pattern, flags] = /^\/(.+)\/(\w*)$/.exec(text) ?? [];
-      return [selector, pattern ? new RegExp(pattern, flags) : { test: (words) => words.includes(text) }];
+    const tests = rules.flatMap(([selector, text]) => {
+      try {
+        document.querySelector(selector);
+        const [, pattern, flags] = /^\/(.+)\/(\w*)$/.exec(text) ?? [];
+        const wanted = pattern && new RegExp(pattern, flags);
+        return [[selector, (words) => (wanted ? words.search(wanted) >= 0 : words.includes(text))]];
+      } catch {
+        // Lists change by themselves. A rule Firefox cannot read is left out.
+        return [];
+      }
     });
     let waiting = false;
     const look = () => {
       waiting = false;
-      for (const [selector, test] of tests) {
+      for (const [selector, matches] of tests) {
         for (const element of document.querySelectorAll(selector)) {
-          element.toggleAttribute("rt-ad", test.test(element.textContent));
+          element.toggleAttribute("rt-ad", matches(element.textContent));
         }
       }
     };
@@ -84,23 +91,21 @@
   const wait = document.createElement("div");
   wait.id = "rt-wait";
   wait.setAttribute("aria-hidden", "true");
-  let moving = false;
+  let pages = 0;
   let timer;
-  const stop = () => {
-    moving = false;
-    wait.removeAttribute("on");
-  };
+  const stop = () => wait.removeAttribute("on");
   document.addEventListener("yt-navigate-start", () => {
     if (!wait.isConnected) document.body?.append(wait);
-    moving = true;
+    root.removeAttribute("rt-arrived");
     wait.setAttribute("on", "");
     clearTimeout(timer);
     timer = setTimeout(stop, 10_000);
   });
   document.addEventListener("yt-navigate-finish", () => {
     attach();
-    if (!moving) return;
     stop();
+    // The first page is already there. Fading it in would make it blink.
+    if (++pages === 1) return;
     root.setAttribute("rt-arrived", "");
     clearTimeout(timer);
     timer = setTimeout(() => root.removeAttribute("rt-arrived"), 400);

@@ -18,7 +18,7 @@ Unofficial. Not connected to YouTube, Google or uBlock Origin.
 | --- | --- |
 | Skip what's off screen | Firefox does no layout or painting for videos and comments outside the window |
 | Stop usage reports | YouTube's reports about how you use the page never leave your computer. Watch history keeps working |
-| No glow around videos | The blurred copy of the video behind the player is not drawn |
+| No glow around videos | The blurred copy of the video behind the player is not drawn, and neither are blurred bars and menus |
 | Small thumbnails (off at first) | Pictures of 320 instead of 720 pixels. Helps on slow internet |
 
 It also connects to YouTube's picture servers early, and Google's font comes with the extension instead of being downloaded.
@@ -29,14 +29,15 @@ It also connects to YouTube's picture servers early, and Google's font comes wit
 
 ## How much faster?
 
-Time Firefox needs to lay out the page, on a pretend YouTube with 300 videos (Firefox 162, middle of 42 runs, `node tests/firefox/speed.mjs`):
+Time Firefox 162 needs to lay the page out:
 
-| | Page alone | With RustTube |
+| | YouTube alone | With RustTube |
 | --- | --- | --- |
-| Opening the page | 26 ms | 20 ms |
-| Resizing the window | 7 ms | 3 ms |
+| Resizing a long page of search results (227 entries) | 53 ms | 9 ms |
+| Opening a page with 300 videos | 26 ms | 20 ms |
+| Resizing that page | 7 ms | 3 ms |
 
-With 60 videos there is no difference, so this helps on pages you have scrolled for a while. The pretend page has none of YouTube's own code: the numbers show what RustTube saves Firefox, not how many seconds the real site takes.
+The first row is a saved copy of YouTube's real page, made longer. The others are the pretend YouTube of the tests (`node tests/firefox/speed.mjs`, middle of 42 runs). With 60 videos there is no difference: this helps on pages you have scrolled for a while. How many seconds the live site takes to open was not measured.
 
 ## Install
 

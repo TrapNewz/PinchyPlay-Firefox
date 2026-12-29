@@ -16,7 +16,8 @@ let font;
 let css = "";
 let probe = "";
 let adRules;
-let adCode = "";
+/** Scriptlets as code: `MAIN` runs as part of the page, `ISOLATED` beside it. */
+let adCode = { MAIN: "", ISOLATED: "" };
 let registrations = [];
 let filtersFailed = false;
 let reportsStopped = 0;
@@ -30,14 +31,14 @@ const apply = () => (queue = queue.then(applyNow, applyNow));
 
 async function applyNow() {
   const { on, blockAds, stopReports, smallThumbnails } = settings;
-  listen(stopReport, on && (stopReports || blockAds), REPORTS);
+  listen(stopReport, on && stopReports, REPORTS);
   listen(shrinkThumbnail, on && smallThumbnails, PICTURES);
   listen(filterRequest, on && blockAds, SEEN);
 
   const nextCss = engine.stylesheet(settings).replaceAll("RT_FONT", font);
-  const nextAdCode = on && blockAds ? await scriptletCode(adRules.scriptlets, "MAIN") : "";
+  const nextAdCode = await scriptletCode(on && blockAds ? adRules.scriptlets : []);
   const newStyle = nextCss !== css;
-  if (!newStyle && nextAdCode === adCode) return;
+  if (!newStyle && nextAdCode.MAIN === adCode.MAIN && nextAdCode.ISOLATED === adCode.ISOLATED) return;
   css = nextCss;
   adCode = nextAdCode;
 
@@ -45,13 +46,15 @@ async function applyNow() {
   // style travels inside a script, because Firefox cannot take back a stylesheet
   // that was registered as one, and settings should change open pages too.
   const old = registrations;
-  const early = { matches: [SITE], runAt: "document_start" };
-  registrations = await Promise.all([
-    ...(css ? [browser.contentScripts.register({ ...early, js: pageScripts() })] : []),
-    ...(adCode
-      ? [browser.contentScripts.register({ ...early, js: [{ code: adCode }], world: "MAIN", allFrames: true, matchAboutBlank: true })]
-      : []),
-  ]);
+  const scripts = [
+    ...(css ? [{ js: pageScripts() }] : []),
+    ...Object.entries(adCode)
+      .filter(([, code]) => code)
+      .map(([world, code]) => ({ js: [{ code }], world, allFrames: true, matchAboutBlank: true })),
+  ];
+  registrations = await Promise.all(
+    scripts.map((script) => browser.contentScripts.register({ matches: [SITE], runAt: "document_start", ...script })),
+  );
   await Promise.all(old.map((registration) => registration.unregister()));
 
   if (!newStyle) return;
@@ -91,7 +94,7 @@ function stopReport({ url, type }) {
 }
 
 function filterRequest({ url, type, method, documentUrl }) {
-  // Usage reports are on uBlock's lists as well, but get an answer above.
+  // uBlock's lists block usage reports as well, but those have their own switch.
   if (engine.isReport(url)) return {};
   return engine.check(url, documentUrl ?? url, type, method.toLowerCase()) ?? {};
 }

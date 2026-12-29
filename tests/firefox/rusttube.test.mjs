@@ -236,11 +236,19 @@ test("new filters are fetched and work at once", async () => {
   assert.notEqual(await style("#logo", "display"), "none");
 
   // Only this one list can be had. The others stay as they are.
-  site.lists["quick-fixes.min.txt"] = "! Title: Quick fixes\n! Expires: 12 hours\nyoutube.com###logo\nyoutube.com###guide:has-text(Shorts)\n";
+  site.lists["quick-fixes.min.txt"] = "! Title: Quick fixes\n! Expires: 12 hours\nyoutube.com###logo\nyoutube.com###guide:has-text(/shorts/gi)\n" +
+    // Two that nobody can read. They must not take the others with them.
+    "youtube.com##.a:not(..b)\nyoutube.com##.c:not(..d):has-text(x)\nyoutube.com##.e:has-text(/(/)\n" +
+    // One that belongs beside the page, not in it.
+    "youtube.com##+js(remove-class, avatar, .avatar)\n";
   assert.match(await update(), /Could not update/);
   await firefox.until("return getComputedStyle(document.querySelector('#logo')).display === 'none'", "the new filter");
   await firefox.until("return getComputedStyle(document.querySelector('#guide')).display === 'none'", "the filter that reads text");
   assert.equal(await style("#ad", "display"), "none");
+  await firefox.go(HOME);
+  await firefox.until("return getComputedStyle(document.querySelector('#guide')).display === 'none'", "the text filter, again");
+  await firefox.until("return !document.querySelector('.avatar')", "the scriptlet beside the page");
+  assert.deepEqual((await firefox.runAsync(LOOK_FOR_ADS)).fetched, []);
 
   // An error page in place of a list changes nothing.
   site.lists["quick-fixes.min.txt"] = "<html>Sorry</html>";
@@ -282,6 +290,16 @@ test("with the ad blocker off, the ads are there", async () => {
     inList: "block",
   });
   await choose('[data-setting="blockAds"]');
+});
+
+test("usage reports have their own switch, also while ads are blocked", async () => {
+  const report = "const done = arguments[0]; fetch('/youtubei/v1/log_event', { method: 'POST' }).then((r) => r.json()).then(done)";
+  await firefox.go(HOME);
+  assert.deepEqual(await firefox.runAsync(report), {});
+  await choose('[data-setting="stopReports"]');
+  await new Promise((done) => setTimeout(done, 300));
+  assert.deepEqual(await firefox.runAsync(report), { from: "server" });
+  await choose('[data-setting="stopReports"]');
 });
 
 test("choices are still there when the settings open again", async () => {

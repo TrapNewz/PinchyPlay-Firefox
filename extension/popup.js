@@ -136,9 +136,11 @@ $("#update").addEventListener("click", async ({ target }) => {
   const mine = ++latest;
   const state = await browser.runtime.sendMessage("update");
   target.textContent = "Update";
-  document.body.removeAttribute("busy");
-  if (mine === latest) show(state);
   target.disabled = false;
+  document.body.removeAttribute("busy");
+  // Something else was changed meanwhile: ask again how things stand now.
+  if (mine === latest) show(state);
+  else change({});
 });
 
 document.addEventListener("change", ({ target }) => {
