@@ -1,0 +1,216 @@
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("fonts/google-sans-flex.woff2") format("woff2");
+  font-weight: 1 1000;
+}
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  width: 360px;
+  background: var(--rt-surface);
+  color: var(--rt-on-surface);
+  font: 400 14px/20px "Google Sans Flex", system-ui, sans-serif;
+}
+/* The engine sends the colors. Until they are here there is nothing to show. */
+body:not([ready]) { visibility: hidden; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px 12px;
+  background: var(--rt-surface);
+}
+h1 { flex: 1; font-size: 22px; line-height: 28px; font-weight: 500; }
+.switch { display: flex; }
+.crab { width: 44px; height: 44px; margin: -2px; overflow: visible; }
+.crab * { transform-box: view-box; }
+.claw { transition: rotate var(--rt-spatial); }
+.claw.left { transform-origin: 20px 57px; }
+.claw.right { transform-origin: 76px 57px; }
+.eyes { transform-origin: 48px 23px; transition: scale var(--rt-spatial-fast); }
+body[off] .crab { filter: grayscale(1); }
+body[off] .eyes { scale: 1 .12; }
+body[off] .claw.left { rotate: -28deg; }
+body[off] .claw.right { rotate: 28deg; }
+main { padding: 4px 12px 16px; display: grid; gap: 12px; }
+body[off] main { opacity: .38; pointer-events: none; }
+
+body, header, .card { transition: background-color var(--rt-effect); }
+.card {
+  min-width: 0;
+  border: 0;
+  padding: 14px 16px 16px;
+  border-radius: 24px;
+  background: var(--rt-surface-container);
+}
+legend { float: left; width: 100%; margin-bottom: 12px; font-weight: 500; }
+legend + * { clear: both; }
+#color-name { float: right; font-weight: 400; color: var(--rt-on-surface-variant); }
+h2 { padding: 4px 16px 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--rt-primary); }
+
+/* Colors: each one shows the three tones it brings along */
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 0; justify-items: center; }
+.swatch { position: relative; width: 52px; height: 52px; cursor: pointer; }
+.swatch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.swatch span {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: conic-gradient(from 270deg, var(--a) 180deg, var(--c) 180deg 270deg, var(--b) 270deg);
+  transition: border-radius var(--rt-spatial), inset var(--rt-spatial);
+}
+.swatch:hover span { inset: 2px; }
+.swatch input:checked + span {
+  inset: 0;
+  border-radius: 16px;
+}
+.swatch input:active + span { inset: 6px; }
+.swatch svg {
+  position: absolute;
+  inset: 14px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--rt-surface);
+  fill: var(--rt-on-surface);
+  pointer-events: none;
+}
+.hue { display: grid; gap: 8px; margin-top: 14px; }
+#hue {
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 6px 0;
+  border-radius: 8px;
+  background: linear-gradient(to right in hsl longer hue, hsl(0 70% 50%), hsl(359 70% 50%));
+}
+#hue::-moz-range-thumb {
+  width: 6px;
+  height: 32px;
+  border: 4px solid var(--rt-surface-container);
+  border-radius: 7px;
+  box-sizing: content-box;
+  background: var(--rt-primary);
+}
+
+/* Animation: the chosen one is round, its neighbors are not */
+.segments { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 4px; }
+.segments label { position: relative; }
+.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segments span {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 8px;
+  font-weight: 500;
+  background: var(--rt-surface-highest);
+  color: var(--rt-on-surface-variant);
+  transition: border-radius var(--rt-spatial-fast), background-color var(--rt-effect), color var(--rt-effect);
+}
+.segments label:first-child span { border-radius: 20px 8px 8px 20px; }
+.segments label:last-child span { border-radius: 8px 20px 20px 8px; }
+.segments input:checked + span { border-radius: 20px; background: var(--rt-primary); color: var(--rt-on-primary); }
+
+/* Lists of switches */
+.list { display: grid; gap: 2px; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: var(--rt-surface-container);
+  cursor: pointer;
+  transition: background-color var(--rt-effect), border-radius var(--rt-spatial-fast);
+}
+.row:first-child { border-start-start-radius: 24px; border-start-end-radius: 24px; }
+.row:last-child { border-end-start-radius: 24px; border-end-end-radius: 24px; }
+.row:hover { background: var(--rt-surface-high); }
+.row:active { border-radius: 24px; }
+.row.still { cursor: auto; }
+.row.still, .row.still:hover { background: var(--rt-surface-container); }
+.row.still:active { border-radius: 4px 4px 24px 24px; }
+.row span { flex: 1; }
+.row small { display: block; font-size: 12px; line-height: 16px; color: var(--rt-on-surface-variant); }
+
+button {
+  flex: none;
+  min-width: 92px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--rt-secondary-container);
+  color: var(--rt-on-secondary-container);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-radius var(--rt-spatial-fast), background-color var(--rt-effect);
+}
+button:hover { background: var(--rt-primary-container); color: var(--rt-on-primary-container); }
+button:active { border-radius: 8px; }
+button:disabled { opacity: .38; cursor: auto; }
+
+input[role="switch"] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--rt-outline);
+  border-radius: 16px;
+  background: var(--rt-surface-highest);
+  cursor: pointer;
+  transition: background-color var(--rt-effect), border-color var(--rt-effect);
+}
+input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--rt-outline);
+  transform: scale(.667);
+  transition: transform var(--rt-spatial-fast), background-color var(--rt-effect);
+}
+input[role="switch"]:checked { background: var(--rt-primary); border-color: var(--rt-primary); }
+input[role="switch"]:checked::before { background: var(--rt-on-primary); transform: translateX(20px); }
+input[role="switch"]:active::before { transform: scale(1.1); }
+input[role="switch"]:checked:active::before { transform: translateX(20px) scale(1.1); }
+
+#count { padding: 0 16px; font-size: 12px; line-height: 16px; color: var(--rt-on-surface-variant); }
+
+:focus-visible,
+.swatch input:focus-visible + span,
+.segments input:focus-visible + span {
+  outline: 2px solid var(--rt-primary);
+  outline-offset: 2px;
+}
+/* Arriving, and the crab's little life. "Off" in the settings ends both. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes arrive { from { opacity: 0; translate: 0 18px; } }
+  @keyframes hello { from { scale: .4; rotate: -20deg; } }
+  @keyframes blink { 0%, 95%, 100% { scale: 1; } 97.5% { scale: 1 .1; } }
+  @keyframes snap-left { 50% { rotate: -16deg; } }
+  @keyframes snap-right { 50% { rotate: 16deg; } }
+  @keyframes pop { from { scale: .8; } }
+  body[ready]:not([still]) main > * { animation: arrive var(--rt-spatial) backwards; }
+  body[ready]:not([still]) main > :nth-child(2) { animation-delay: 35ms; }
+  body[ready]:not([still]) main > :nth-child(3) { animation-delay: 70ms; }
+  body[ready]:not([still]) main > :nth-child(n + 4) { animation-delay: 105ms; }
+  body[ready]:not([still]) .crab { animation: hello var(--rt-spatial-slow) backwards; }
+  body[ready]:not([still]):not([off]) .eyes { animation: blink 5s infinite; }
+  body:not([still]):not([off]) .crab:hover .left, body[busy]:not([still]) .left { animation: snap-left .36s ease-in-out infinite; }
+  body:not([still]):not([off]) .crab:hover .right, body[busy]:not([still]) .right { animation: snap-right .36s ease-in-out infinite .09s; }
+  body:not([still]) .swatch input:checked ~ svg { animation: pop var(--rt-spatial-fast); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before { transition: none !important; }
+}

@@ -1,0 +1,11 @@
+/* YouTube's own color variables are the business of variables.rs. These are the
+   few places that do not use them. */
+html {
+  --paper-spinner-color: var(--rt-primary) !important;
+  background-color: var(--rt-surface) !important;
+  scrollbar-color: var(--rt-outline-variant) transparent;
+}
+::selection {
+  background: var(--rt-primary-container);
+  color: var(--rt-on-primary-container);
+}

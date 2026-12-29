@@ -1,0 +1,5 @@
+/target/
+/dist/
+/extension/engine.wasm
+/tests/shots/
+node_modules/

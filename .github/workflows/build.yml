@@ -1,0 +1,29 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: node tools/build.mjs
+      - run: npx --yes web-ext@10.10.0 lint --source-dir extension
+      - name: Browser tests in Firefox
+        run: FIREFOX="$(readlink -f "$(which firefox)")" node --test tests/firefox/rusttube.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rusttube
+          path: dist/

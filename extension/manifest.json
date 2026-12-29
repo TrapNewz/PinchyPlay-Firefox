@@ -1,0 +1,33 @@
+{
+  "manifest_version": 2,
+  "name": "RustTube",
+  "version": "0.1.0",
+  "description": "A cleaner YouTube in Google's Material style: no ads, less waiting, small animations. Unofficial, not connected to YouTube.",
+  "homepage_url": "https://github.com/TrapNewz/RustTube",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rusttube@trapnewz",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": { "16": "icon-small.svg", "32": "icon-small.svg", "48": "icon.svg", "96": "icon.svg", "128": "icon.svg" },
+  "permissions": [
+    "storage",
+    "alarms",
+    "webRequest",
+    "webRequestBlocking",
+    "https://www.youtube.com/*",
+    "https://i.ytimg.com/*",
+    "https://*.googlevideo.com/*",
+    "https://*.doubleclick.net/*",
+    "https://*.googlesyndication.com/*",
+    "https://*.googleadservices.com/*"
+  ],
+  "background": { "scripts": ["engine.js", "ads.js", "background.js"] },
+  "browser_action": {
+    "default_title": "RustTube",
+    "default_icon": { "16": "icon-small.svg", "32": "icon-small.svg" },
+    "default_popup": "popup.html"
+  }
+}

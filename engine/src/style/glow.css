@@ -1,0 +1,14 @@
+/* The glow is a blurred copy of the video, drawn again and again while it plays */
+#cinematics.ytd-watch-flexy,
+#cinematics-container {
+  display: none !important;
+}
+/* Frosted glass blurs what moves behind it, over and over. YouTube asks this
+   variable first wherever it does that. */
+html {
+  --yt-frosted-glass-backdrop-filter-override: none !important;
+}
+#frosted-glass.ytd-app,
+ytd-masthead #background {
+  backdrop-filter: none !important;
+}

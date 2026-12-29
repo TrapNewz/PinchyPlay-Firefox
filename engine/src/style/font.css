@@ -1,0 +1,18 @@
+/* YouTube asks for these fonts by name. Answering under the same names swaps
+   the font everywhere without a rule that touches every element, and YouTube's
+   own font files are never downloaded. background.js puts the font itself in
+   the place of RT_FONT. */
+@font-face {
+  font-family: "Roboto";
+  src: url("RT_FONT") format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "YouTube Sans";
+  src: url("RT_FONT") format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

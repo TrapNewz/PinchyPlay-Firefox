@@ -1,0 +1,66 @@
+/* The player. `scale` and `rotate` are used on their own, so they add to
+   YouTube's `transform` and never replace it. */
+@media (prefers-reduced-motion: no-preference) {
+
+/* Controls glide in from the edges and out again */
+.ytp-chrome-bottom,
+.ytp-chrome-top {
+  transition: opacity var(--rt-effect), translate var(--rt-spatial) !important;
+}
+.ytp-autohide .ytp-chrome-bottom { translate: 0 14px; }
+.ytp-autohide .ytp-chrome-top { translate: 0 -14px; }
+.ytp-gradient-bottom,
+.ytp-gradient-top {
+  transition: opacity var(--rt-spatial-slow) !important;
+}
+
+/* Buttons spring up under the pointer and give way when pressed */
+.ytp-chrome-bottom .ytp-button svg,
+.ytp-chrome-top .ytp-button svg {
+  transition: scale var(--rt-spatial-fast), rotate var(--rt-spatial);
+}
+.ytp-chrome-bottom .ytp-button:hover svg,
+.ytp-chrome-top .ytp-button:hover svg { scale: 1.14; }
+.ytp-chrome-bottom .ytp-button:active svg,
+.ytp-chrome-top .ytp-button:active svg { scale: .84; }
+.ytp-settings-button[aria-expanded="true"] svg { rotate: 60deg; }
+.ytp-fullscreen-button:hover svg { scale: 1.24; }
+.ytp-next-button:hover svg { translate: 2px 0; }
+.ytp-prev-button:hover svg { translate: -2px 0; }
+
+/* The knob on the timeline pops up, and swells while it is dragged */
+.ytp-scrubber-button {
+  transition: scale var(--rt-spatial-fast), transform var(--rt-spatial-fast) !important;
+}
+.ytp-drag .ytp-scrubber-button { scale: 1.3; }
+.ytp-progress-list { transition: transform var(--rt-spatial-fast) !important; }
+.ytp-volume-panel { transition: width var(--rt-spatial-fast) !important; }
+
+/* Play, pause and the arrow keys answer with a bounce */
+@keyframes rt-bezel {
+  0% { opacity: 0; scale: .5; }
+  35% { opacity: 1; scale: 1.12; }
+  60% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1.2; }
+}
+.ytp-bezel { animation: rt-bezel .5s ease-out forwards !important; }
+
+@keyframes rt-open {
+  from { opacity: 0; scale: .86; }
+}
+.ytp-popup.ytp-settings-menu,
+.ytp-popup.ytp-contextmenu {
+  transform-origin: bottom right;
+  animation: rt-open var(--rt-spatial-fast) backwards;
+}
+.ytp-popup.ytp-contextmenu { transform-origin: top left; }
+.ytp-menuitem-toggle-checkbox::after { transition: left var(--rt-spatial-fast), background-color var(--rt-effect) !important; }
+
+/* Suggestions after the video */
+.ytp-videowall-still,
+.ytp-modern-videowall-still,
+.ytp-ce-element { transition: scale var(--rt-spatial), opacity var(--rt-effect); }
+.ytp-videowall-still:hover,
+.ytp-modern-videowall-still:hover,
+.ytp-ce-element:hover { scale: 1.04; }
+}
