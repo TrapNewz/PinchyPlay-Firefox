@@ -11,6 +11,8 @@ YouTube must never wait for RustTube. The engine works in the background page, b
 
 **Names of elements are the weak spot.** `shapes.css` and the `motion` files name them. If YouTube renames one, that part looks like YouTube again, nothing worse. They were checked against YouTube's stylesheet of 2026-12-29.
 
+**The color of a video is what catches the eye.** Android's way counts pixels, so a large, nearly grey background won over the bright thing in front of it. `seed_from_pixels` counts each color by how lively it is. Test changes with pixels taken from Firefox: it shrinks pictures more roughly than other programs, and that alone decided between orange and grey.
+
 **The font answers to YouTube's names.** An `@font-face` called Roboto replaces YouTube's without a rule for every element. It is inside the stylesheet as data, because a file that websites can load would let them recognize each installation.
 
 **Only the first screen is animated.** Animating every card took longer than the speed settings save: 36 ms of layout instead of 26 on 300 videos. Now it is 20. Measure with `tests/firefox/speed.mjs` after changing `motion.css` or `offscreen.css`.

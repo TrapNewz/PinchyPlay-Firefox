@@ -22,14 +22,20 @@ const { version } = JSON.parse(readFileSync(join(extension, "manifest.json"), "u
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
 
-// Same date and order every time, so the same source gives the same file.
-const files = readdirSync(extension, { recursive: true, withFileTypes: true })
+// Same date and order every time, so the same source gives the same file. Only
+// a copy gets the date: git goes by dates and would miss changes in the source.
+const copy = join(dist, "copy");
+cpSync(extension, copy, { recursive: true });
+const files = readdirSync(copy, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
-  .map((entry) => join(entry.parentPath, entry.name).slice(extension.length + 1))
+  .map((entry) => join(entry.parentPath, entry.name).slice(copy.length + 1))
   .sort();
-for (const file of files) utimesSync(join(extension, file), 946684800, 946684800);
-const xpi = join(dist, `rusttube-${version}.xpi`);
-run("zip", ["-q", "-X", "-9", xpi, ...files], { cwd: extension, env: { ...process.env, TZ: "UTC" } });
+for (const file of files) utimesSync(join(copy, file), 946684800, 946684800);
+run("zip", ["-q", "-X", "-9", join(dist, `rusttube-${version}.xpi`), ...files], {
+  cwd: copy,
+  env: { ...process.env, TZ: "UTC" },
+});
+rmSync(copy, { recursive: true });
 
 // Inside the unpacked source there is no git, and no need to pack it again.
 if (existsSync(join(root, ".git"))) {
