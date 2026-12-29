@@ -3,18 +3,15 @@
 @media (prefers-reduced-motion: no-preference) {
 
 /* Icons in buttons */
-.yt-spec-button-shape-next__icon,
 .ytSpecButtonShapeNextIcon,
 ytd-masthead yt-icon,
 ytd-guide-entry-renderer yt-icon,
 ytd-mini-guide-entry-renderer yt-icon {
   transition: scale var(--rt-spatial-fast), rotate var(--rt-spatial), translate var(--rt-spatial-fast);
 }
-button:hover > .yt-spec-button-shape-next__icon,
 button:hover > .ytSpecButtonShapeNextIcon,
 ytd-guide-entry-renderer a:hover yt-icon,
 ytd-mini-guide-entry-renderer a:hover yt-icon { scale: 1.14; }
-button:active > .yt-spec-button-shape-next__icon,
 button:active > .ytSpecButtonShapeNextIcon,
 ytd-guide-entry-renderer a:active yt-icon,
 ytd-mini-guide-entry-renderer a:active yt-icon { scale: .82; }
@@ -26,7 +23,6 @@ ytd-mini-guide-entry-renderer a:active yt-icon { scale: .82; }
   70% { scale: .92; rotate: -4deg; }
   100% { scale: 1; rotate: 0deg; }
 }
-button[aria-pressed="true"] > .yt-spec-button-shape-next__icon,
 button[aria-pressed="true"] > .ytSpecButtonShapeNextIcon {
   animation: rt-like .5s ease-out;
 }
@@ -50,15 +46,12 @@ ytd-notification-topbar-button-renderer:hover yt-icon { animation: rt-ring .7s e
 #logo.ytd-topbar-logo-renderer:active { scale: .95; }
 
 /* Channel pictures turn from a circle into a rounded square */
-.yt-spec-avatar-shape__image,
 .ytSpecAvatarShapeImage,
 #avatar-btn img,
 #avatar.ytd-video-owner-renderer img {
   transition: border-radius var(--rt-spatial), scale var(--rt-spatial);
 }
-a:hover > .yt-spec-avatar-shape .yt-spec-avatar-shape__image,
-.yt-spec-avatar-shape:hover .yt-spec-avatar-shape__image,
-.ytSpecAvatarShapeHost:hover .ytSpecAvatarShapeImage,
+a:hover > .yt-spec-avatar-shape .yt-spec-avatar-shape:hover .ytSpecAvatarShapeHost:hover .ytSpecAvatarShapeImage,
 #avatar-btn:hover img,
 #avatar.ytd-video-owner-renderer:hover img {
   border-radius: 32% !important;
@@ -126,15 +119,20 @@ ytd-comment-replies-renderer #expander-contents {
 #video-title { transition: color var(--rt-effect); }
 yt-lockup-view-model:hover .ytLockupMetadataViewModelTitle,
 ytd-video-renderer:hover #video-title { color: var(--rt-primary) !important; }
-.ytBadgeShapeThumbnailDefault,
-.badge-shape-wiz--thumbnail-default { transition: scale var(--rt-spatial-fast); }
-yt-lockup-view-model:hover .ytBadgeShapeThumbnailDefault,
-yt-lockup-view-model:hover .badge-shape-wiz--thumbnail-default { scale: 1.1; }
+.ytBadgeShapeThumbnailDefault { transition: scale var(--rt-spatial-fast); }
+yt-lockup-view-model:hover .ytBadgeShapeThumbnailDefault { scale: 1.1; }
 ytm-shorts-lockup-view-model a { transition: scale var(--rt-spatial); }
 ytm-shorts-lockup-view-model a:hover { scale: 1.025; }
 ytm-shorts-lockup-view-model a:active { scale: .97; }
 
-/* Messages, switches and the dark behind a window */
+/* Messages, switches, tabs and the dark behind a window */
+.ytSnackbarContainerSnackbarContainer { transition: transform var(--rt-spatial), opacity var(--rt-effect) !important; }
+.ytSwitchShapeKnob { transition: transform var(--rt-spatial-fast), left var(--rt-spatial-fast), background-color var(--rt-effect) !important; }
+.ytSwitchShapeHost:active .ytSwitchShapeKnob { scale: 1.12; }
+@keyframes rt-bar {
+  from { scale: 0 1; }
+}
+.ytTabShapeTabBarSelected { animation: rt-bar var(--rt-spatial); }
 tp-yt-paper-toast { transition: transform var(--rt-spatial), opacity var(--rt-effect) !important; }
 tp-yt-paper-toggle-button .toggle-button { transition: transform var(--rt-spatial-fast), background-color var(--rt-effect) !important; }
 tp-yt-iron-overlay-backdrop { transition: opacity var(--rt-spatial-slow) !important; }

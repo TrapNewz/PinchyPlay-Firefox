@@ -12,10 +12,12 @@ pub mod requests;
 pub mod settings;
 pub mod style;
 pub mod theme;
+pub mod variables;
 
 use filters::{Answer, Blocker};
 use settings::Settings;
 use std::cell::RefCell;
+use variables::Variable;
 
 #[derive(Default)]
 struct Buffers {
@@ -25,6 +27,7 @@ struct Buffers {
 
 thread_local! {
     static BUFFERS: RefCell<Buffers> = RefCell::default();
+    static VARIABLES: RefCell<Vec<Variable>> = const { RefCell::new(Vec::new()) };
     static BLOCKER: RefCell<Option<Blocker>> = const { RefCell::new(None) };
 }
 
@@ -62,7 +65,24 @@ pub extern "C" fn settings() -> usize {
 pub extern "C" fn stylesheet() -> usize {
     BLOCKER.with_borrow(|blocker| {
         let hide = blocker.as_ref().map_or(&[][..], |b| &b.page.hide);
-        answer(|saved| style::page(&Settings::read(saved), hide))
+        VARIABLES.with_borrow(|variables| {
+            answer(|saved| style::page(&Settings::read(saved), variables, hide))
+        })
+    })
+}
+
+/// YouTube's color variables in, as a list of [`Variable`]. From now on
+/// [`stylesheet`] changes the ones it knows. Out come those, to be saved, or an
+/// empty list if this was something else. Then everything stays as it was.
+#[unsafe(no_mangle)]
+pub extern "C" fn learn() -> usize {
+    answer(|all| {
+        let learned = variables::learn(serde_json::from_slice(all).unwrap_or_default());
+        let json = serde_json::to_string(&learned).unwrap_or_default();
+        if !learned.is_empty() {
+            VARIABLES.set(learned);
+        }
+        json
     })
 }
 

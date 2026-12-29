@@ -52,6 +52,11 @@ const PLAYER = {
   adSlots: [{ adSlotRenderer: {} }],
 };
 
+/** YouTube's color variables: scrambled names, a rule for each mode. */
+const COLORS = `
+[dark] { --td176b92ada598f8f: #1d1f71; --t3e41d7b17b187f69: #0f0f0f; --tffc2fd3a644f6275: #f1f1f1; --t4a6da19e16bf221a: #aaa; --t7f4f2c6d54836ce0: rgba(255,255,255,0.1); --t518e925f61bdcb91: #212121; }
+[light] { --td176b92ada598f8f: #7d81fc; --t3e41d7b17b187f69: #fff; --tffc2fd3a644f6275: #0f0f0f; --t4a6da19e16bf221a: #606060; --t7f4f2c6d54836ce0: rgba(0,0,0,0.05); --t518e925f61bdcb91: #fff; }
+`;
 const PAGE = readFileSync(join(import.meta.dirname, "youtube.html"), "utf8");
 
 export async function openSite() {
@@ -67,6 +72,9 @@ export async function openSite() {
   /** Filter lists this site hands out, by file name. */
   const lists = {};
   const connections = [];
+  const state = { renamed: false };
+  /** What an update of YouTube does: every variable gets another name. */
+  const names = (text) => (state.renamed ? text.replace(/--t(?=[0-9a-f]{16})/g, "--tnew") : text);
   const site = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (request, response) => {
     const url = new URL(request.url, `https://${request.headers.host}`);
     seen.push(`${request.method} ${url.href}`);
@@ -93,10 +101,11 @@ export async function openSite() {
     if (url.pathname.startsWith("/youtubei/") || url.pathname.startsWith("/api/")) {
       return send("application/json", JSON.stringify({ from: "server" }));
     }
+    if (url.pathname === "/s/youtube.css") return send("text/css", names(COLORS));
     if (url.pathname.endsWith("_204")) return send("text/plain", "", 204);
     // YouTube allows no script strings, so the extension must not use any.
     response.setHeader("content-security-policy", "require-trusted-types-for 'script'");
-    return send("text/html; charset=utf-8", PAGE);
+    return send("text/html; charset=utf-8", names(PAGE));
   });
   site.on("secureConnection", (socket) => connections.push(socket.servername));
   await new Promise((done) => site.listen(0, "127.0.0.1", done));
@@ -106,6 +115,7 @@ export async function openSite() {
     seen,
     lists,
     connections,
+    state,
     forget: () => ((seen.length = 0), (connections.length = 0)),
     close() {
       site.closeAllConnections();

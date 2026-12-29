@@ -6,8 +6,7 @@ ytd-masthead #background,
 }
 
 /* Search: a filled pill, as in Google's apps */
-.ytSearchboxComponentInputBox,
-ytd-searchbox #container {
+.ytSearchboxComponentInputBox {
   background: var(--rt-surface-high) !important;
   border: 0 !important;
   border-radius: 28px 0 0 28px !important;
@@ -15,13 +14,12 @@ ytd-searchbox #container {
   padding-left: 20px !important;
 }
 .ytSearchboxComponentInputBoxHasFocus,
-.ytSearchboxComponentInputBox:focus-within,
-ytd-searchbox #container:focus-within {
+.ytSearchboxComponentInputBox:focus-within {
   background: var(--rt-surface-highest) !important;
   box-shadow: inset 0 0 0 2px var(--rt-primary) !important;
 }
-.ytSearchboxComponentSearchButton,
-#search-icon-legacy.ytd-searchbox {
+.ytSearchboxComponentInput { color: var(--rt-on-surface) !important; }
+.ytSearchboxComponentSearchButton {
   background: var(--rt-secondary-container) !important;
   color: var(--rt-on-secondary-container) !important;
   border: 0 !important;
@@ -70,25 +68,27 @@ yt-chip-cloud-chip-renderer[selected]:not(:has(chip-shape)) {
   border-radius: 18px !important;
 }
 
-/* Buttons. YouTube is moving from the first class name to the second. */
-.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
+/* Buttons */
 .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled {
   background: var(--rt-primary) !important;
   color: var(--rt-on-primary) !important;
 }
-.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
 .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
   background: var(--rt-secondary-container) !important;
   color: var(--rt-on-secondary-container) !important;
 }
-.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal:hover,
 .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal:hover {
   background: var(--rt-primary-container) !important;
   color: var(--rt-on-primary-container) !important;
 }
-.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--outline,
 .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextOutline {
   border-color: var(--rt-outline-variant) !important;
+}
+.ytSwitchShapeTrackActive { background: var(--rt-primary) !important; }
+.ytSwitchShapeKnobActive { background: var(--rt-on-primary) !important; }
+.ytTabShapeTabBarSelected {
+  background: var(--rt-primary) !important;
+  border-radius: 3px 3px 0 0 !important;
 }
 
 /* Videos in a list */
@@ -104,7 +104,6 @@ ytd-thumbnail a.ytd-thumbnail,
   background-color: var(--rt-surface-high) !important;
 }
 .ytBadgeShapeThumbnailDefault,
-.badge-shape-wiz--thumbnail-default,
 ytd-thumbnail-overlay-time-status-renderer {
   border-radius: 8px !important;
 }
@@ -149,20 +148,10 @@ tp-yt-paper-dialog {
   border-radius: 28px !important;
 }
 tp-yt-paper-toast,
-.ytToastHost {
+.ytSnackbarContainerSnackbarContainer {
   border-radius: 12px !important;
 }
 tp-yt-paper-tooltip #tooltip,
 .ytp-tooltip-text {
   border-radius: 8px !important;
-}
-
-/* Keyboard users see where they are */
-ytd-app :focus-visible {
-  outline: 2px solid var(--rt-primary) !important;
-  outline-offset: 2px;
-}
-ytd-app input:focus-visible,
-ytd-app [contenteditable]:focus-visible {
-  outline: 0 !important;
 }

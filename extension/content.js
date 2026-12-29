@@ -53,6 +53,25 @@
   }
   watchText(rustTube.hideByText);
 
+  // YouTube's color variables have scrambled names. If the ones RustTube knows
+  // are gone, YouTube was updated: read the new ones from its stylesheets.
+  const checkNames = () => {
+    if (getComputedStyle(root).getPropertyValue(rustTube.probe)) return;
+    const modes = { dark: new Map(), light: new Map() };
+    for (const { cssRules } of [...document.styleSheets].filter(({ href }) => href?.startsWith(location.origin))) {
+      for (const { selectorText, style } of cssRules) {
+        const mode = /^\[(dark|light)\]$/.exec(selectorText)?.[1];
+        if (!mode) continue;
+        for (const name of style) if (name.startsWith("--")) modes[mode].set(name, style.getPropertyValue(name).trim());
+      }
+    }
+    const variables = [...modes.dark].filter(([name]) => modes.light.has(name)).map(([name, dark]) => [name, dark, modes.light.get(name)]);
+    if (variables.length) browser.runtime.sendMessage({ variables });
+  };
+  const whenIdle = () => requestIdleCallback(checkNames, { timeout: 3000 });
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
+
   // Shake hands with the picture servers now, not when the first picture is due.
   for (const href of ["https://i.ytimg.com", "https://yt3.ggpht.com"]) {
     const link = Object.assign(document.createElement("link"), { rel: "preconnect", href });

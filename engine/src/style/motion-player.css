@@ -32,8 +32,7 @@
 .ytp-scrubber-button {
   transition: scale var(--rt-spatial-fast), transform var(--rt-spatial-fast) !important;
 }
-.ytp-progress-bar-container:hover .ytp-scrubber-button { scale: 1.15; }
-.ytp-progress-bar.ytp-drag .ytp-scrubber-button { scale: 1.5; }
+.ytp-drag .ytp-scrubber-button { scale: 1.3; }
 .ytp-progress-list { transition: transform var(--rt-spatial-fast) !important; }
 .ytp-volume-panel { transition: width var(--rt-spatial-fast) !important; }
 

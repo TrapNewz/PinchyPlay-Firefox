@@ -19,6 +19,8 @@ async function loadEngine() {
     settings: (saved) => (text(JSON.stringify(saved)), JSON.parse(answer(wasm.settings()))),
     stylesheet: (settings) => (text(JSON.stringify(settings)), answer(wasm.stylesheet())),
     popup: (settings) => (text(JSON.stringify(settings)), JSON.parse(answer(wasm.popup()))),
+    /** YouTube's color variables, as [name, dark, light]. Gives back the ones to save. */
+    learn: (variables) => (text(JSON.stringify(variables)), JSON.parse(answer(wasm.learn()))),
     pick: (list, trusted) => (text(list), answer(wasm.pick(trusted ? 1 : 0))),
     block: (rules) => (text(rules), JSON.parse(answer(wasm.block()))),
     /** What the filters say about a request, in the words of webRequest. */

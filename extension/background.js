@@ -14,6 +14,7 @@ let engine;
 let settings;
 let font;
 let css = "";
+let probe = "";
 let adRules;
 let adCode = "";
 let registrations = [];
@@ -59,7 +60,7 @@ async function applyNow() {
 }
 
 /** What content.js gets to know. */
-const pageState = () => ({ css, hideByText: settings.on && settings.blockAds ? adRules.hideByText : [] });
+const pageState = () => ({ css, probe, hideByText: settings.on && settings.blockAds ? adRules.hideByText : [] });
 const pageScripts = () => [{ code: `var rustTube = ${JSON.stringify(pageState())};` }, { file: "content.js" }];
 
 /** Gives an open page the current style. */
@@ -164,6 +165,7 @@ async function followOpenVideo() {
 browser.runtime.onMessage.addListener(async (message) => {
   await ready;
   if (!started) return undefined;
+  if (message?.variables) return learnVariables(message.variables);
   if (message?.change) {
     await change(message.change);
     if (message.change.color === "video") await followOpenVideo();
@@ -171,6 +173,15 @@ browser.runtime.onMessage.addListener(async (message) => {
   if (message === "update") await updateFilters({ now: true });
   return { settings, reportsStopped, filters: filterState(), ...engine.popup(settings) };
 });
+
+/** An update of YouTube gave its color variables new names. */
+async function learnVariables(all) {
+  const variables = engine.learn(all);
+  if (!variables.length) return;
+  probe = variables[0][0];
+  await browser.storage.local.set({ variables });
+  await apply();
+}
 
 const filterState = () => ({
   checked: Math.min(...Object.values(lists).map(({ checked }) => checked)),
@@ -189,9 +200,11 @@ async function start() {
   [engine, font, saved] = await Promise.all([
     loadEngine(),
     loadFont(),
-    browser.storage.local.get("settings"),
+    browser.storage.local.get(["settings", "variables"]),
     loadLists(),
   ]);
+  const shipped = await fetch(browser.runtime.getURL("variables.json"));
+  probe = engine.learn(saved.variables ?? (await shipped.json()))[0]?.[0] ?? "";
   settings = engine.settings(saved.settings ?? {});
   adRules = engine.block(allRules());
   await apply();

@@ -134,6 +134,36 @@ test("small things move: the like button, the player's buttons and its controls"
   await firefox.until("return getComputedStyle(document.querySelector('.ytp-chrome-bottom')).translate === '0px 14px'", "the controls to leave");
 });
 
+test("a thumbnail grows where it is", async () => {
+  await firefox.go(HOME);
+  const middle = `const box = document.querySelector(".ytThumbnailViewModelImage").getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height / 2, box.width].map(Math.round)`;
+  await new Promise((done) => setTimeout(done, 800));
+  const [x, y, width] = await firefox.run(middle);
+  await firefox.mouse(await firefox.find(".ytThumbnailViewModelImage"));
+  await new Promise((done) => setTimeout(done, 800));
+  const [x2, y2, width2] = await firefox.run(middle);
+  assert.ok(width2 > width, `${width2} is not more than ${width}`);
+  assert.ok(Math.abs(x2 - x) <= 1 && Math.abs(y2 - y) <= 1, `moved from ${x},${y} to ${x2},${y2}`);
+});
+
+test("new names for YouTube's colors are learned from the page", async () => {
+  await firefox.go(HOME);
+  const surface = await style("ytd-app", "backgroundColor");
+  assert.notEqual(surface, "rgb(15, 15, 15)");
+  site.state.renamed = true;
+  try {
+    await firefox.go(HOME);
+    await firefox.until("return getComputedStyle(document.querySelector('ytd-app')).backgroundColor === arguments[0]", "the color", surface);
+    await firefox.go(HOME);
+    assert.equal(await style("ytd-app", "backgroundColor"), surface);
+  } finally {
+    site.state.renamed = false;
+  }
+  await firefox.go(HOME);
+  await firefox.until("return getComputedStyle(document.querySelector('ytd-app')).backgroundColor === arguments[0]", "the color", surface);
+});
+
 test("settings change an open page at once", async () => {
   popup = await firefox.tab();
   await firefox.show(popup);

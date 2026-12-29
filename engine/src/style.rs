@@ -5,6 +5,7 @@ use crate::{
     motion,
     settings::{Motion, Settings},
     theme::{self, CHOICES},
+    variables::{self, Variable},
 };
 use serde_json::json;
 use std::fmt::Write;
@@ -24,18 +25,20 @@ const GLOW: &str = include_str!("style/glow.css");
 
 /// The stylesheet for YouTube. Empty when RustTube is switched off. `ads` are
 /// the selectors from the filter lists.
-pub fn page(settings: &Settings, ads: &[String]) -> String {
+pub fn page(settings: &Settings, youtube: &[Variable], ads: &[String]) -> String {
     if !settings.on {
         return String::new();
     }
     let mut css = String::with_capacity(32 * 1024);
+    // Parts of the page can be dark while the rest is light, like the video page.
     let _ = write!(
         css,
-        "html{{{}{}}}",
+        "html,[light]{{{}}}[dark]{{{}}}html{{{}}}html,[dark],[light]{{{}}}",
         colors(settings, false),
-        springs(settings.motion)
+        colors(settings, true),
+        springs(settings.motion),
+        variables::css(youtube),
     );
-    let _ = write!(css, "html[dark]{{{}}}", colors(settings, true));
     for (wanted, part) in [
         (settings.font, FONT),
         (true, COLORS),
@@ -141,7 +144,15 @@ mod tests {
     fn css(change: impl FnOnce(&mut Settings)) -> String {
         let mut settings = Settings::default();
         change(&mut settings);
-        page(&settings, &["ytd-ad-slot-renderer".to_owned()])
+        page(
+            &settings,
+            &[Variable(
+                "--tmain".into(),
+                "#f1f1f1".into(),
+                "#0f0f0f".into(),
+            )],
+            &["ytd-ad-slot-renderer".to_owned()],
+        )
     }
 
     #[test]
@@ -164,6 +175,13 @@ mod tests {
         assert!(!css(|_| ()).contains("is-shorts"));
         assert!(css(|s| s.hide_shorts = true).contains("is-shorts"));
         assert!(!css(|s| s.font = false).contains("@font-face"));
+    }
+
+    #[test]
+    fn youtubes_variables_get_our_colors() {
+        assert!(
+            css(|_| ()).contains("html,[dark],[light]{--tmain:var(--rt-on-surface)!important;}")
+        );
     }
 
     #[test]
