@@ -1,8 +1,7 @@
 /* YouTube draws itself from these variables, so changing them recolours every
    page, also parts that did not exist when this was written. The --yt-sys names
-   are the newer set. --rt-on tells content.js that the style is here. */
+   are the newer set. */
 html, html[dark] {
-  --rt-on: 1;
   --yt-spec-base-background: var(--rt-surface) !important;
   --yt-spec-raised-background: var(--rt-surface-container) !important;
   --yt-spec-menu-background: var(--rt-surface-container) !important;

@@ -106,7 +106,13 @@ function hueOf(color) {
   return Math.round(hue * 60 + 360) % 360;
 }
 
-const change = async (changes) => show(await browser.runtime.sendMessage({ change: changes }));
+let latest = 0;
+async function change(changes) {
+  const mine = ++latest;
+  const state = await browser.runtime.sendMessage({ change: changes });
+  // An older answer would flip back a switch that was pressed since.
+  if (mine === latest) show(state);
+}
 
 document.addEventListener("change", ({ target }) => {
   if (target.dataset.setting) change({ [target.dataset.setting]: target.checked });

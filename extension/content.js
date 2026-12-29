@@ -1,7 +1,27 @@
 "use strict";
 // Runs inside YouTube, so it stays small: everything here costs loading time.
+// background.js puts the stylesheet in rustTubeStyle right before this runs.
 (() => {
   const root = document.documentElement;
+  const page = window.wrappedJSObject;
+
+  /* An adopted stylesheet comes after all of YouTube's own, cannot be blocked by
+     its rules, and can be swapped while the page is open. */
+  const sheet = new page.CSSStyleSheet();
+  sheet.rustTube = true;
+  sheet.replaceSync(rustTubeStyle);
+  const attach = () => {
+    const sheets = page.document.adoptedStyleSheets;
+    if (sheets.includes(sheet)) return;
+    // An update of RustTube leaves the older sheet behind.
+    for (let i = sheets.length - 1; i >= 0; i--) if (sheets[i].rustTube) sheets.splice(i, 1);
+    sheets.push(sheet);
+  };
+  attach();
+  browser.runtime.onMessage.addListener(({ css }) => {
+    sheet.replaceSync(css);
+    return Promise.resolve();
+  });
 
   // Shake hands with the picture servers now, not when the first picture is due.
   for (const href of ["https://i.ytimg.com", "https://yt3.ggpht.com"]) {
@@ -10,13 +30,8 @@
     link.remove();
   }
 
-  // The style normally gets here first. A page that was open before RustTube
-  // was has to ask for it.
-  const checkStyle = () => {
-    if (!getComputedStyle(root).getPropertyValue("--rt-on")) browser.runtime.sendMessage("unstyled");
-  };
-
   // The line at the top while YouTube fetches the next page.
+  document.querySelector("#rt-wait")?.remove();
   const wait = document.createElement("div");
   wait.id = "rt-wait";
   wait.setAttribute("aria-hidden", "true");
@@ -34,16 +49,11 @@
     timer = setTimeout(stop, 10_000);
   });
   document.addEventListener("yt-navigate-finish", () => {
+    attach();
     if (!moving) return;
-    clearTimeout(timer);
     stop();
     root.setAttribute("rt-arrived", "");
+    clearTimeout(timer);
     timer = setTimeout(() => root.removeAttribute("rt-arrived"), 400);
   });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", checkStyle, { once: true });
-  } else {
-    checkStyle();
-  }
 })();

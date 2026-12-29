@@ -1,0 +1,188 @@
+// Needs Firefox and geckodriver; see "Testing" in the README.
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { openFirefox, POPUP } from "./browser.mjs";
+import { openSite } from "./site.mjs";
+
+const HOME = "https://www.youtube.com/";
+const dist = join(import.meta.dirname, "../../dist");
+const xpi = join(dist, readdirSync(dist).find((name) => name.endsWith(".xpi")));
+
+let site;
+let firefox;
+let youtube;
+let popup;
+
+const style = (selector, property) =>
+  firefox.run("return getComputedStyle(document.querySelector(arguments[0]))[arguments[1]]", selector, property);
+
+/** Clicks something in the settings window, then goes back to YouTube. */
+async function choose(selector) {
+  await firefox.show(popup);
+  await firefox.run("document.querySelector(arguments[0]).click()", selector);
+  await firefox.show(youtube);
+}
+
+before(async () => {
+  site = await openSite();
+  firefox = await openFirefox({ site });
+  youtube = await firefox.current();
+  await firefox.go(HOME);
+  await firefox.install(xpi);
+});
+after(async () => {
+  await firefox?.close();
+  site?.close();
+});
+
+test("a page that was already open gets the style", async () => {
+  await firefox.until("return getComputedStyle(document.documentElement).getPropertyValue('--rt-primary')", "the style");
+});
+
+test("a new page has the style before it draws anything", async () => {
+  await firefox.go(HOME);
+  assert.match(await firefox.run("return styledAtStart"), /^#/);
+  assert.equal(await style("ytd-app", "backgroundColor"), await style("html", "backgroundColor"));
+  assert.equal(await style("#promo", "display"), "none");
+  assert.equal(await style("#shorts", "display"), "block");
+  assert.equal(await style("ytd-rich-item-renderer", "contentVisibility"), "auto");
+});
+
+test("Google's font replaces YouTube's, which is never downloaded", async () => {
+  site.forget();
+  await firefox.go(HOME);
+  const fonts = await firefox.runAsync(
+    "const done = arguments[0]; document.fonts.ready.then(() => done([...document.fonts].map((f) => `${f.family} ${f.weight} ${f.status}`)))",
+  );
+  assert.match(fonts.join(), /Roboto"? 1 1000 loaded/);
+  assert.ok(!site.seen.some((request) => request.includes("roboto")));
+});
+
+test("usage reports are answered here, everything else gets through", async () => {
+  await firefox.go(HOME);
+  site.forget();
+  const replies = await firefox.runAsync(`
+    const done = arguments[0];
+    const ask = async (path) => {
+      const reply = await fetch(path, { method: "POST", body: "{}" });
+      return [reply.status, await reply.json()];
+    };
+    Promise.all(["/youtubei/v1/log_event?alt=json", "/youtubei/v1/player", "/api/stats/watchtime"].map(ask))
+      .then(done, (error) => done(String(error)));
+  `);
+  assert.deepEqual(replies, [[200, {}], [200, { from: "server" }], [200, { from: "server" }]]);
+  assert.ok(!site.seen.some((request) => request.includes("log_event")));
+});
+
+test("the line at the top shows while the next page loads", async () => {
+  await firefox.go(`${HOME}?wait=600`);
+  await firefox.run("document.querySelector('a[href^=\"/watch\"]').click()");
+  await firefox.until("return document.querySelector('#rt-wait[on]')", "the line");
+  await firefox.until("return location.pathname === '/watch' && !document.querySelector('#rt-wait[on]')", "the line to go");
+  await firefox.until("return !document.documentElement.hasAttribute('rt-arrived')", "the page to settle");
+});
+
+test("settings change an open page at once", async () => {
+  popup = await firefox.tab();
+  await firefox.show(popup);
+  await firefox.go(POPUP);
+  await firefox.until("return document.body.hasAttribute('ready')", "the settings");
+  await firefox.show(youtube);
+  await firefox.go(HOME);
+
+  await choose('[value="mocha"]');
+  await firefox.until("return getComputedStyle(document.querySelector('ytd-app')).backgroundColor === 'rgb(30, 30, 46)'", "Mocha");
+  await choose('[data-setting="hideShorts"]');
+  await firefox.until("return getComputedStyle(document.querySelector('#shorts')).display === 'none'", "Shorts to go");
+  await choose('[data-setting="hideShorts"]');
+  await firefox.until("return getComputedStyle(document.querySelector('#shorts')).display === 'block'", "Shorts to return");
+  await choose('[value="off"]');
+  await firefox.until("return getComputedStyle(document.querySelector('ytd-rich-item-renderer')).animationName === 'none'", "the animation to stop");
+  await choose('[value="expressive"]');
+});
+
+test("small thumbnails are the ones that get downloaded", async () => {
+  await choose('[data-setting="smallThumbnails"]');
+  await firefox.show(popup);
+  await firefox.until("return document.querySelector('[data-setting=smallThumbnails]').checked", "the switch");
+  await firefox.show(youtube);
+  site.forget();
+  await firefox.go(HOME);
+  await firefox.until("return document.images[0].naturalWidth === 320", "a small picture");
+  assert.ok(!site.seen.some((request) => request.includes("hq720")));
+  await choose('[data-setting="smallThumbnails"]');
+});
+
+test("the color can follow the video", async () => {
+  await choose('[value="video"]');
+  const color = () => firefox.run("return getComputedStyle(document.documentElement).getPropertyValue('--rt-primary')");
+  for (const id of ["vid1aaaaaaa", "vid5aaaaaaa"]) {
+    const before = await color();
+    await firefox.go(`${HOME}watch?v=${id}`);
+    await firefox.until(
+      "return getComputedStyle(document.documentElement).getPropertyValue('--rt-primary') !== arguments[0]",
+      "another color",
+      before,
+    );
+  }
+});
+
+test("switches pressed right after each other all stay the way they were left", async () => {
+  await firefox.show(popup);
+  const keys = ["font", "hideShorts", "noGlow", "font"];
+  await firefox.run("for (const key of arguments[0]) document.querySelector(`[data-setting=${key}]`).click()", keys);
+  await new Promise((done) => setTimeout(done, 500));
+  const read = "return ['font', 'hideShorts', 'noGlow'].map((key) => document.querySelector(`[data-setting=${key}]`).checked)";
+  assert.deepEqual(await firefox.run(read), [true, true, false]);
+  await firefox.reload();
+  await firefox.until("return document.body.hasAttribute('ready')", "the settings");
+  assert.deepEqual(await firefox.run(read), [true, true, false]);
+  await firefox.run("for (const key of ['hideShorts', 'noGlow']) document.querySelector(`[data-setting=${key}]`).click()");
+  await firefox.show(youtube);
+});
+
+test("switched off, YouTube looks and works like YouTube", async () => {
+  await firefox.go(HOME);
+  await choose('[data-setting="on"]');
+  await firefox.until("return !getComputedStyle(document.documentElement).getPropertyValue('--rt-primary')", "the style to go");
+  assert.equal(await style("ytd-app", "backgroundColor"), "rgb(15, 15, 15)");
+  assert.equal(await style("#promo", "display"), "block");
+  await firefox.go(HOME);
+  assert.equal(await firefox.run("return styledAtStart"), "");
+  site.forget();
+  await firefox.runAsync("const done = arguments[0]; fetch('/youtubei/v1/log_event', { method: 'POST' }).then(() => done())");
+  assert.ok(site.seen.some((request) => request.includes("log_event")));
+
+  await choose('[data-setting="on"]');
+  await firefox.until("return getComputedStyle(document.documentElement).getPropertyValue('--rt-primary')", "the style to return");
+});
+
+test("choices are still there when the settings open again", async () => {
+  await firefox.show(popup);
+  await firefox.reload();
+  await firefox.until("return document.querySelector('[value=video]')?.checked", "the saved color");
+  assert.equal(await firefox.run("return document.querySelectorAll('.swatch').length"), 8);
+});
+
+test("a fresh Firefox: early connections, and no movement for people who asked for less", async () => {
+  const calm = await openFirefox({ site, prefs: { "ui.prefersReducedMotion": 1 } });
+  try {
+    await calm.install(xpi);
+    site.forget();
+    await calm.go(`${HOME}?n=0`);
+    await calm.until("return document.readyState === 'complete'", "the page");
+    // This page has no pictures, so only RustTube can have asked for these.
+    for (const host of ["i.ytimg.com", "yt3.ggpht.com"]) {
+      assert.ok(site.connections.includes(host), `${host} is not among ${site.connections}`);
+    }
+    await calm.go(HOME);
+    assert.equal(
+      await calm.run("return getComputedStyle(document.querySelector('ytd-rich-item-renderer')).animationName"),
+      "none",
+    );
+  } finally {
+    await calm.close();
+  }
+});

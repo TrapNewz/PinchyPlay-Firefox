@@ -1,0 +1,136 @@
+<!doctype html>
+<html dark>
+<head>
+<meta charset="utf-8">
+<title>YouTube</title>
+<script>window.styledAtStart = getComputedStyle(document.documentElement).getPropertyValue("--rt-primary");</script>
+<style>
+  /* Stand-ins for YouTube's own rules: enough to see whether ours win. */
+  @font-face { font-family: Roboto; font-weight: 300 900; src: url("https://www.youtube.com/s/roboto.woff2"); unicode-range: U+0000-00FF; }
+  html { --yt-spec-base-background: #fff; --yt-spec-text-primary: #0f0f0f; --yt-spec-text-secondary: #606060; --yt-spec-raised-background: #fff; --yt-spec-badge-chip-background: rgba(0,0,0,.05); --yt-spec-static-brand-red: #f03; font-family: Roboto, Arial, sans-serif; font-size: 10px; background: #fff; }
+  html[dark] { --yt-spec-base-background: #0f0f0f; --yt-spec-text-primary: #f1f1f1; --yt-spec-text-secondary: #aaa; --yt-spec-raised-background: #212121; --yt-spec-badge-chip-background: rgba(255,255,255,.1); background: #0f0f0f; }
+  body { margin: 0; font-size: 14px; }
+  * { box-sizing: border-box; }
+  a { color: inherit; text-decoration: none; }
+  button { font: 500 14px/36px Roboto; border: 0; cursor: pointer; color: inherit; }
+  ytd-app { display: block; color: var(--yt-spec-text-primary); background: var(--yt-spec-base-background); min-height: 100vh; }
+  ytd-masthead { position: fixed; inset: 0 0 auto; height: 56px; z-index: 5; display: block; }
+  ytd-masthead #background { position: absolute; inset: 0; background: rgba(15,15,15,.8); backdrop-filter: blur(48px); }
+  ytd-masthead #container { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 56px; }
+  #logo { font: 700 20px "YouTube Sans", Roboto; }
+  .ytSearchboxComponentHost { display: flex; width: 580px; }
+  .ytSearchboxComponentInputBox { flex: 1; height: 40px; border: 1px solid #303030; border-radius: 40px 0 0 40px; background: #121212; padding: 0 4px 0 16px; display: flex; }
+  .ytSearchboxComponentInputBox input { all: unset; flex: 1; font-size: 16px; }
+  .ytSearchboxComponentSearchButton { width: 64px; height: 40px; background: #222; border: 1px solid #303030; border-radius: 0 40px 40px 0; }
+  #guide { position: fixed; top: 56px; left: 0; width: 240px; padding: 12px; }
+  ytd-guide-entry-renderer { display: block; }
+  ytd-guide-entry-renderer a { display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 10px; gap: 24px; }
+  ytd-guide-entry-renderer a::before { content: ""; width: 24px; height: 24px; border-radius: 7px; border: 2px solid; }
+  ytd-guide-entry-renderer[active] a { background: rgba(255,255,255,.1); font-weight: 500; }
+  ytd-page-manager { display: block; margin-left: 240px; padding: 56px 24px 0; }
+  [hidden] { display: none !important; }
+  ytd-browse, ytd-search, ytd-watch-flexy { display: block; }
+  ytd-feed-filter-chip-bar-renderer { display: flex; gap: 12px; padding: 12px 0; position: sticky; top: 56px; z-index: 3; background: var(--yt-spec-base-background); }
+  .ytChipShapeButtonReset { all: unset; cursor: pointer; }
+  .ytChipShapeChip { height: 32px; line-height: 32px; padding: 0 12px; border-radius: 8px; font-weight: 500; background: rgba(255,255,255,.1); }
+  .ytChipShapeActive { background: #f1f1f1; color: #0f0f0f; }
+  ytd-rich-grid-renderer > #contents { display: flex; flex-wrap: wrap; margin: 12px -8px; }
+  ytd-rich-item-renderer { display: block; width: calc(33.33% - 16px); margin: 0 8px 40px; }
+  ytd-rich-section-renderer { display: block; width: 100%; margin: 0 8px 40px; }
+  yt-lockup-view-model { display: block; }
+  .ytLockupViewModelContentImage { display: block; }
+  .ytThumbnailViewModelHost { display: block; position: relative; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; }
+  .ytThumbnailViewModelImage { width: 100%; height: 100%; overflow: hidden; border-radius: 12px; }
+  .ytThumbnailViewModelImage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ytBadgeShapeThumbnailDefault { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font: 500 12px/18px Roboto; padding: 1px 4px; border-radius: 4px; }
+  .ytLockupMetadataViewModelHost { display: flex; gap: 12px; margin-top: 12px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #789, #345); flex: none; }
+  h3 { font: 500 16px/22px Roboto; margin: 0 0 4px; }
+  .meta { color: var(--yt-spec-text-secondary); line-height: 20px; }
+  ytd-watch-flexy > #columns { display: flex; gap: 24px; padding-top: 24px; }
+  #primary { flex: 1; min-width: 0; position: relative; } #secondary { width: 400px; }
+  #movie_player { position: relative; aspect-ratio: 16/9; background: linear-gradient(135deg, #274060, #111); border-radius: 12px; overflow: hidden; }
+  #cinematics { position: absolute; inset: -40px; filter: blur(60px); background: #274060; }
+  .ytp-progress-bar { position: absolute; inset: auto 12px 48px; height: 4px; background: rgba(255,255,255,.3); }
+  .ytp-play-progress { width: 40%; height: 100%; background: linear-gradient(to right, #f03 80%, #ff2791); }
+  h1 { font: 700 20px/28px "YouTube Sans", Roboto; margin: 12px 0; }
+  .yt-spec-button-shape-next { height: 36px; padding: 0 16px; border-radius: 18px; }
+  .yt-spec-button-shape-next--tonal { background: rgba(255,255,255,.1); }
+  .yt-spec-button-shape-next--filled { background: #f1f1f1; color: #0f0f0f; }
+  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  #description { background: var(--yt-spec-badge-chip-background); border-radius: 12px; padding: 12px; line-height: 20px; margin-bottom: 24px; }
+  ytd-comment-thread-renderer { display: block; padding-bottom: 16px; }
+  ytd-comment-thread-renderer > div { display: flex; gap: 16px; line-height: 20px; }
+  ytd-watch-next-secondary-results-renderer yt-lockup-view-model { display: block; margin-bottom: 8px; }
+  ytd-watch-next-secondary-results-renderer .lockup { display: flex; gap: 8px; }
+  ytd-watch-next-secondary-results-renderer .ytLockupViewModelContentImage { width: 168px; flex: none; }
+  ytd-watch-next-secondary-results-renderer .avatar { display: none; }
+  ytd-watch-next-secondary-results-renderer .ytLockupMetadataViewModelHost { margin: 0; }
+  ytd-watch-next-secondary-results-renderer h3 { font-size: 14px; line-height: 20px; }
+  ytd-menu-popup-renderer { position: fixed; top: 120px; right: 40px; z-index: 9; background: #282828; border-radius: 12px; padding: 8px 0; width: 220px; }
+  ytd-menu-popup-renderer div { padding: 0 16px; line-height: 36px; }
+  ytd-statement-banner-renderer { display: block; height: 200px; background: #523; border-radius: 12px; }
+</style>
+</head>
+<body>
+<ytd-app>
+  <ytd-masthead><div id="background"></div><div id="container">
+    <a id="logo" href="/">YouTube</a>
+    <yt-searchbox class="ytSearchboxComponentHost"><div class="ytSearchboxComponentInputBox"><input placeholder="Search"></div><button class="ytSearchboxComponentSearchButton" aria-label="Search">⌕</button></yt-searchbox>
+    <div class="row" style="margin:0"><button id="create" class="yt-spec-button-shape-next yt-spec-button-shape-next--tonal yt-spec-button-shape-next--mono">+ Create</button><div class="avatar"></div></div>
+  </div></ytd-masthead>
+  <div id="guide"></div>
+  <ytd-page-manager></ytd-page-manager>
+</ytd-app>
+<ytd-popup-container></ytd-popup-container>
+<script>
+const make = (tag, props = {}, ...kids) => { const { attrs = {}, ...rest } = props; const e = Object.assign(document.createElement(tag), rest); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
+const query = new URLSearchParams(location.search);
+const COUNT = Number(query.get("n") ?? 24);
+if (query.has("light")) document.documentElement.removeAttribute("dark");
+const WORDS = ["Building a cabin in the woods", "I tried every keyboard so you don't have to", "Lo-fi beats for deep work", "How trains stay on the track", "The quietest place on Earth", "One pan pasta, ten minutes", "Why this bridge hums", "Learning Rust in public, day 40", "Tokyo at 5 AM"];
+const video = (i) => {
+  const id = ("vid" + i + "aaaaaaaaaaa").slice(0, 11);
+  const words = make("div", {}, make("h3", {}, make("a", { href: "/watch?v=" + id, className: "ytLockupMetadataViewModelTitle" }, WORDS[i % WORDS.length])), make("div", { className: "meta" }, ["North Light", "Tiny Lab", "Slow Rails"][i % 3]), make("div", { className: "meta" }, `${(i * 37) % 900 + 12}K views · ${i % 11 + 1} days ago`));
+  const host = make("yt-thumbnail-view-model", { className: "ytThumbnailViewModelHost" }, make("div", { className: "ytThumbnailViewModelImage" }, make("img", { loading: "lazy", src: `https://i.ytimg.com/vi/${id}/hq720.jpg?sqp=a&rs=b` })), make("badge-shape", { className: "ytBadgeShapeThumbnailDefault" }, `${i % 20 + 1}:${10 + i % 50}`));
+  return make("yt-lockup-view-model", {}, make("div", { className: "lockup" }, make("a", { href: "/watch?v=" + id, className: "ytLockupViewModelContentImage" }, host), make("yt-lockup-metadata-view-model", { className: "ytLockupMetadataViewModelHost" }, make("div", { className: "avatar" }), words)));
+};
+const chips = () => make("ytd-feed-filter-chip-bar-renderer", {}, ...["All", "Music", "Rust", "Trains", "Live", "Cooking", "Recently uploaded"].map((t, i) => make("chip-shape", {}, make("button", { className: "ytChipShapeButtonReset" }, make("div", { className: "ytChipShapeChip " + (i ? "ytChipShapeInactive" : "ytChipShapeActive") }, t)))));
+const button = (kind, text) => make("button", { className: `yt-spec-button-shape-next yt-spec-button-shape-next--${kind} yt-spec-button-shape-next--mono` }, text);
+
+function browse() {
+  const items = Array.from({ length: COUNT }, (_, i) => make("ytd-rich-item-renderer", {}, make("div", { id: "content" }, video(i))));
+  items.splice(6, 0,
+    make("ytd-rich-section-renderer", { id: "promo" }, make("div", { id: "content" }, make("ytd-statement-banner-renderer"))),
+    make("ytd-rich-section-renderer", { id: "shorts" }, make("div", { id: "content" }, make("ytd-rich-shelf-renderer", { attrs: { "is-shorts": "" } }, "Shorts"))));
+  return make("ytd-browse", {}, chips(), make("ytd-rich-grid-renderer", {}, make("div", { id: "contents" }, ...items)));
+}
+function watch() {
+  const comments = Array.from({ length: COUNT }, (_, i) => make("ytd-comment-thread-renderer", {}, make("div", {}, make("div", { className: "avatar" }), make("div", {}, make("b", {}, "@viewer" + i), make("div", {}, "This made my morning. ".repeat(i % 5 + 1))))));
+  return make("ytd-watch-flexy", {}, make("div", { id: "columns" },
+    make("div", { id: "primary" }, make("div", { id: "cinematics", className: "ytd-watch-flexy" }), make("div", { id: "movie_player", className: "html5-video-player" }, make("div", { className: "ytp-progress-bar" }, make("div", { className: "ytp-play-progress ytp-swatch-background-color" }))),
+      make("div", { id: "below" }, make("ytd-watch-metadata", {}, make("h1", {}, "Learning Rust in public, day 40"), make("div", { className: "row" }, make("div", { className: "avatar" }), make("b", {}, "Tiny Lab"), button("filled", "Subscribe"), make("span", { style: "flex:1" }), button("tonal", "Like"), button("tonal", "Share"), button("tonal", "Save")), make("div", { id: "description", className: "ytd-watch-metadata" }, "84K views · 3 days ago. Today we borrow things and give them back.")), ...comments)),
+    make("div", { id: "secondary" }, make("ytd-watch-next-secondary-results-renderer", {}, ...Array.from({ length: COUNT }, (_, i) => video(i + 3))))));
+}
+const manager = document.querySelector("ytd-page-manager");
+const draw = () => {
+  const home = location.pathname !== "/watch";
+  manager.replaceChildren(home ? browse() : watch());
+  document.querySelector("#guide").replaceChildren(...["Home", "Shorts", "Subscriptions", "History", "Playlists", "Your videos", "Watch later"].map((t, i) => make("ytd-guide-entry-renderer", { attrs: i || !home ? {} : { active: "" } }, make("a", { href: "/", title: t }, t))));
+};
+draw();
+document.addEventListener("click", async (event) => {
+  const link = event.target.closest("a[href^='/']");
+  if (!link) return;
+  event.preventDefault();
+  document.dispatchEvent(new CustomEvent("yt-navigate-start", { bubbles: true }));
+  await new Promise((done) => setTimeout(done, Number(query.get("wait") ?? 150)));
+  history.pushState({}, "", link.getAttribute("href"));
+  draw();
+  scrollTo(0, 0);
+  document.dispatchEvent(new CustomEvent("yt-navigate-finish", { bubbles: true }));
+});
+window.openMenu = () => document.querySelector("ytd-popup-container").replaceChildren(make("ytd-menu-popup-renderer", {}, ...["Add to queue", "Save to Watch later", "Share", "Not interested"].map((t) => make("div", {}, t))));
+</script>
+</body>
+</html>

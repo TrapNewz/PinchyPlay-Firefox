@@ -9,6 +9,7 @@ const REPORTS = [
 
 let engine;
 let settings;
+let font;
 let css = "";
 let registration;
 let reportsStopped = 0;
@@ -27,27 +28,34 @@ async function applyNow() {
     "https://i.ytimg.com/vi_webp/*",
   ]);
 
-  const before = css;
-  const next = engine.stylesheet(settings).replaceAll("RT_BASE", browser.runtime.getURL(""));
-  if (next === before) return;
-
-  // Pages opened from now on get the style before they draw anything.
-  const old = registration;
-  registration = next
-    ? await browser.contentScripts.register({ matches: [SITE], css: [{ code: next }], runAt: "document_start" })
-    : undefined;
+  const next = engine.stylesheet(settings).replaceAll("RT_FONT", font);
+  if (next === css) return;
   css = next;
+
+  // Pages opened from now on get the style before they draw anything. The style
+  // travels inside a script, because Firefox cannot take back a stylesheet that
+  // was registered as one, and settings should change open pages too.
+  const old = registration;
+  registration = css
+    ? await browser.contentScripts.register({ matches: [SITE], js: pageScripts(), runAt: "document_start" })
+    : undefined;
   await old?.unregister();
 
-  // Pages that are already open: new style in first, then the old one out.
-  if (!started) return;
-  const tabs = await browser.tabs.query({ url: SITE });
-  await Promise.allSettled(
-    tabs.map(async ({ id }) => {
-      if (next) await browser.tabs.insertCSS(id, { code: next, runAt: "document_start" });
-      if (before) await browser.tabs.removeCSS(id, { code: before });
-    }),
-  );
+  const tabs = await browser.tabs.query({ url: SITE, discarded: false });
+  await Promise.allSettled(tabs.map(({ id }) => restyle(id)));
+}
+
+const pageScripts = () => [{ code: `var rustTubeStyle = ${JSON.stringify(css)};` }, { file: "content.js" }];
+
+/** Gives an open page the current style. */
+async function restyle(tab) {
+  try {
+    await browser.tabs.sendMessage(tab, { css });
+  } catch {
+    // Nobody there: the page is older than RustTube, or was opened while it was off.
+    if (!css) return;
+    for (const script of pageScripts()) await browser.tabs.executeScript(tab, { ...script, runAt: "document_start" });
+  }
 }
 
 function listen(event, listener, wanted, urls) {
@@ -110,14 +118,9 @@ async function followOpenVideo() {
   if (newest) await followVideo(newest.id, newest);
 }
 
-browser.runtime.onMessage.addListener(async (message, sender) => {
+browser.runtime.onMessage.addListener(async (message) => {
   await ready;
-  if (!engine) return undefined;
-  if (message === "unstyled") {
-    // A page that was open before RustTube was.
-    if (css) await browser.tabs.insertCSS(sender.tab.id, { code: css, runAt: "document_start" });
-    return undefined;
-  }
+  if (!started) return undefined;
   if (message?.change) {
     await change(message.change);
     if (message.change.color === "video") await followOpenVideo();
@@ -127,9 +130,14 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
 
 /* ---------- Start ---------- */
 
+async function loadFont() {
+  const file = await fetch(browser.runtime.getURL("fonts/google-sans-flex.woff2"));
+  return `data:font/woff2;base64,${new Uint8Array(await file.arrayBuffer()).toBase64()}`;
+}
+
 async function start() {
-  const [loaded, saved] = await Promise.all([loadEngine(), browser.storage.local.get("settings")]);
-  engine = loaded;
+  let saved;
+  [engine, font, saved] = await Promise.all([loadEngine(), loadFont(), browser.storage.local.get("settings")]);
   settings = engine.settings(saved.settings ?? {});
   await apply();
   started = true;
