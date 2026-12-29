@@ -47,15 +47,17 @@ contributors, GPL-3.0-or-later. \`tools/update-ublock.mjs\` puts them here.\n`,
     browser: { runtime: { getURL: (path) => path } },
   });
   for (const script of ["engine.js", "ads.js"]) vm.runInContext(readFileSync(join(extension, script), "utf8"), world);
+  // Rules against coin miners name them, and Mozilla's upload check takes the
+  // name for a miner. The first update brings those rules in.
+  const miner = /coin-?hive|cryptonight|crypto-loot|authedmine|webminepool|minergate/i;
+  world.withoutMiners = (rules) => rules.split("\n").filter((rule) => !miner.test(rule)).join("\n");
   world.read = (path) => readFileSync(join(temp, "lists", path), "utf8");
   const lists = await vm.runInContext(
     `(async () => {
       const engine = await loadEngine();
       return Object.fromEntries(Object.entries(LISTS).map(([id, { path, trusted }]) => {
         const text = read(path);
-        // Rules against coin miners name them, and Mozilla's upload check takes
-        // the name for a miner. The first update brings those rules in.
-        const rules = engine.pick(text, trusted).replace(/.*(?:coin-?hive|cryptonight|crypto-loot|authedmine|webminepool|minergate).*\n/gi, "");
+        const rules = withoutMiners(engine.pick(text, trusted));
         return [id, { rules, checked: Date.now(), fresh: freshFor(text) }];
       }));
     })()`,
