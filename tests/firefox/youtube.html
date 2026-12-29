@@ -135,6 +135,7 @@ document.addEventListener("click", async (event) => {
   scrollTo(0, 0);
   document.dispatchEvent(new CustomEvent("yt-navigate-finish", { bubbles: true }));
 });
+window.draw = draw;
 window.openMenu = () => document.querySelector("ytd-popup-container").replaceChildren(make("ytd-menu-popup-renderer", {}, ...["Add to queue", "Save to Watch later", "Share", "Not interested"].map((t) => make("div", {}, t))));
 </script>
 </body>

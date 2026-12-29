@@ -26,7 +26,8 @@ header {
   background: var(--rt-surface);
 }
 h1 { flex: 1; font-size: 22px; line-height: 28px; font-weight: 500; }
-.mark { width: 36px; height: 36px; color: var(--rt-primary); fill: var(--rt-on-primary); }
+.switch { display: flex; }
+.mark { width: 40px; height: 40px; }
 main { padding: 4px 12px 16px; display: grid; gap: 12px; }
 body[off] main { opacity: .38; pointer-events: none; }
 

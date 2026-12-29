@@ -3,18 +3,20 @@
    small element at a time. */
 @media (prefers-reduced-motion: no-preference) {
 
-/* Lists arrive one after the other, never more than 100 ms behind */
+/* Lists arrive one after the other, never more than 100 ms behind. Only what
+   fits on the first screen: animating a whole list took longer than all the
+   speed settings together save, and nobody sees the rest arrive. */
 @keyframes rt-rise {
   from { opacity: 0; transform: translateY(28px) scale(.97); }
 }
 @keyframes rt-fade {
   from { opacity: 0; }
 }
-ytd-rich-item-renderer,
-ytd-search ytd-video-renderer,
-ytd-search yt-lockup-view-model,
-ytd-watch-next-secondary-results-renderer yt-lockup-view-model,
-ytd-compact-video-renderer {
+ytd-rich-item-renderer:nth-child(-n + 12),
+ytd-search ytd-video-renderer:nth-child(-n + 6),
+ytd-search yt-lockup-view-model:nth-child(-n + 6),
+ytd-watch-next-secondary-results-renderer yt-lockup-view-model:nth-child(-n + 9),
+ytd-compact-video-renderer:nth-child(-n + 9) {
   animation: rt-rise var(--rt-spatial) backwards, rt-fade var(--rt-effect) backwards;
 }
 ytd-rich-item-renderer:nth-child(4n + 2) { animation-delay: 25ms; }

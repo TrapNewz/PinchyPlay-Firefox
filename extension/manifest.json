@@ -11,7 +11,7 @@
       "data_collection_permissions": { "required": ["none"] }
     }
   },
-  "icons": { "48": "icon.svg", "96": "icon.svg", "128": "icon.svg" },
+  "icons": { "16": "icon-small.svg", "32": "icon-small.svg", "48": "icon.svg", "96": "icon.svg", "128": "icon.svg" },
   "permissions": [
     "storage",
     "alarms",
@@ -27,7 +27,7 @@
   "background": { "scripts": ["engine.js", "ads.js", "background.js"] },
   "browser_action": {
     "default_title": "RustTube",
-    "default_icon": "icon.svg",
+    "default_icon": { "16": "icon-small.svg", "32": "icon-small.svg" },
     "default_popup": "popup.html"
   }
 }

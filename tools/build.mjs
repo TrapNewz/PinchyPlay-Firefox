@@ -1,7 +1,7 @@
 // Builds the extension: node tools/build.mjs
 // Leaves dist/rusttube-<version>.xpi and, for Mozilla's reviewers, the source.
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, utimesSync, readdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, utimesSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -31,6 +31,9 @@ for (const file of files) utimesSync(join(extension, file), 946684800, 946684800
 const xpi = join(dist, `rusttube-${version}.xpi`);
 run("zip", ["-q", "-X", "-9", xpi, ...files], { cwd: extension, env: { ...process.env, TZ: "UTC" } });
 
-const source = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { cwd: root }).toString().trim().split("\n");
-run("zip", ["-q", "-X", "-9", join(dist, `rusttube-${version}-source.zip`), ...source]);
+// Inside the unpacked source there is no git, and no need to pack it again.
+if (existsSync(join(root, ".git"))) {
+  const source = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { cwd: root }).toString().trim().split("\n");
+  run("zip", ["-q", "-X", "-9", join(dist, `rusttube-${version}-source.zip`), ...source]);
+}
 console.log(`Built RustTube ${version}`);
