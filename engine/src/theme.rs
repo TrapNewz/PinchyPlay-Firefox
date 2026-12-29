@@ -6,8 +6,9 @@ use material_colors::{
     color::Rgb,
     dynamic_color::{Platform, SpecVersion},
     hct::Hct,
-    image::extract_color,
+    quantize::{Quantizer, QuantizerCelebi},
     scheme::{Scheme, variant::SchemeTonalSpot},
+    score::Score,
 };
 
 /// Shown when a picture has no colour worth using.
@@ -98,8 +99,15 @@ fn parse(hex: &str) -> u32 {
     u32::from_str_radix(hex.trim_start_matches('#'), 16).unwrap_or(FALLBACK)
 }
 
-/// The colour that suits a picture best, the way Android picks one from a
-/// wallpaper.
+/// Below this chroma a colour is seen as a tinted grey.
+const LIVELY: f64 = 16.0;
+/// A picture needs this share of lively colours to be known by them.
+const ENOUGH: f64 = 0.03;
+
+/// The colour that suits a picture best. Android's way of picking one from a
+/// wallpaper, with one difference: Android counts pixels, so a large and nearly
+/// grey background wins over the bright thing in front of it. Thumbnails are
+/// often just that, so here a colour counts for as much as it catches the eye.
 pub fn seed_from_pixels(rgba: &[u8]) -> u32 {
     let pixels: Vec<Rgb> = rgba
         .as_chunks::<4>()
@@ -111,7 +119,24 @@ pub fn seed_from_pixels(rgba: &[u8]) -> u32 {
     if pixels.is_empty() {
         return FALLBACK;
     }
-    let Rgb { red, green, blue } = extract_color(&pixels);
+    let mut counts = QuantizerCelebi::quantize(&pixels, 128).color_to_count;
+    let is_lively = |color: &Rgb| Hct::new(*color).get_chroma() >= LIVELY;
+    let lively: u32 = counts
+        .iter()
+        .filter(|(color, _)| is_lively(color))
+        .map(|(_, n)| n)
+        .sum();
+    let all: u32 = counts.values().sum();
+    if f64::from(lively) >= f64::from(all) * ENOUGH {
+        counts.retain(|color, _| is_lively(color));
+        for (color, count) in &mut counts {
+            let color = Hct::new(*color);
+            // Dark colours look duller than their chroma says.
+            let visible = color.get_chroma() * (color.get_tone() / 50.0).min(1.0);
+            *count = (f64::from(*count) * visible) as u32;
+        }
+    }
+    let Rgb { red, green, blue } = Score::score(&counts, None, None, None)[0];
     u32::from_be_bytes([0, red, green, blue])
 }
 
@@ -184,6 +209,30 @@ mod tests {
         let red: Vec<u8> = [200, 30, 30, 255].repeat(400);
         let [_, r, g, b] = seed_from_pixels(&red).to_be_bytes();
         assert!(r > 150 && g < 90 && b < 90, "{r} {g} {b}");
+    }
+
+    #[test]
+    fn a_dark_background_does_not_beat_the_colour_in_front_of_it() {
+        // "Rust in 100 Seconds": three quarters nearly grey with a hint of
+        // blue, one quarter bright orange.
+        let picture = [
+            [30, 32, 37, 255].repeat(3900),
+            [247, 76, 0, 255].repeat(1284),
+        ]
+        .concat();
+        let [_, r, g, b] = seed_from_pixels(&picture).to_be_bytes();
+        assert!(r > 180 && g < 120 && b < 60, "{r} {g} {b}");
+    }
+
+    #[test]
+    fn a_speck_of_colour_does_not_decide_for_a_dull_picture() {
+        let speck = [
+            [96, 110, 128, 255].repeat(5134),
+            [255, 0, 0, 255].repeat(50),
+        ]
+        .concat();
+        let [_, r, _, b] = seed_from_pixels(&speck).to_be_bytes();
+        assert!(b >= r, "a few red pixels won");
     }
 
     #[test]
