@@ -99,8 +99,12 @@ fn colors(settings: &Settings, dark: bool) -> String {
     // The player is dark in both modes, so it always gets the light tone.
     if !dark {
         let palette = theme::palette(settings, settings.color, true);
-        if let Some((_, color)) = palette.iter().find(|(name, _)| *name == "primary") {
-            let _ = write!(css, "--rt-player:#{};", color.as_hex());
+        for (name, color) in palette {
+            let _ = match name {
+                "primary" => write!(css, "--rt-player:#{};", color.as_hex()),
+                "on-primary" => write!(css, "--rt-on-player:#{};", color.as_hex()),
+                _ => Ok(()),
+            };
         }
     }
     css

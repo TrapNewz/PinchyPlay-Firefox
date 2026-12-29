@@ -164,6 +164,15 @@ test("new names for YouTube's colors are learned from the page", async () => {
   await firefox.until("return getComputedStyle(document.querySelector('ytd-app')).backgroundColor === arguments[0]", "the color", surface);
 });
 
+test("what YouTube draws in its player itself is not painted over", async () => {
+  await firefox.go(`${HOME}watch?v=vid1aaaaaaa`);
+  await firefox.run("(window.wrappedJSObject ?? window).openPlayerParts()");
+  assert.equal(await style(".ytp-decorated-scrubber-container .ytp-scrubber-button", "backgroundColor"), "rgba(0, 0, 0, 0)");
+  assert.match(await style(".ytp-contextmenu .ytp-menuitem-toggle-checkbox", "backgroundImage"), /svg/);
+  // The switches in the settings menu are ours, and their knob stands out.
+  assert.notEqual(await style(".ytp-settings-menu .ytp-menuitem-toggle-checkbox", "backgroundColor"), "rgb(225, 0, 45)");
+});
+
 test("settings change an open page at once", async () => {
   popup = await firefox.tab();
   await firefox.show(popup);
@@ -207,6 +216,41 @@ test("the color can follow the video", async () => {
       before,
     );
   }
+});
+
+test("the color is that of the video someone is looking at", async () => {
+  const ask = (script, ...args) => firefox.runAsync(`const [${args.map((_, i) => `a${i}, `).join("")}done] = arguments; (async () => { ${script} })().then(done, (e) => done(String(e)))`, ...args);
+  const color = async () => {
+    await firefox.show(popup);
+    return ask("return (await browser.runtime.sendMessage('popup')).settings.video");
+  };
+  /** Waits for the color to settle, with the YouTube tab in front. */
+  const settled = async (work) => {
+    await work();
+    await new Promise((done) => setTimeout(done, 500));
+    return color();
+  };
+  const watched = await settled(() => firefox.show(youtube).then(() => firefox.go(`${HOME}watch?v=vid1aaaaaaa`)));
+
+  await firefox.show(youtube);
+  const short = await settled(() => firefox.go(`${HOME}shorts/vid5aaaaaaa`));
+  assert.notEqual(short, watched);
+  await firefox.show(youtube);
+  assert.notEqual(await settled(() => firefox.go(`${HOME}live/vid7aaaaaaa`)), short);
+
+  await firefox.show(youtube);
+  assert.equal(await settled(() => firefox.go(`${HOME}watch?v=vid1aaaaaaa`)), watched);
+  // A second video opens in the background, then someone goes there and back.
+  const go = "const tabs = await browser.tabs.query({ url: a0 }); await browser.tabs.update(tabs[0].id, { active: true }); await new Promise((r) => setTimeout(r, 500)); return (await browser.runtime.sendMessage('popup')).settings.video;";
+  const inBackground = await ask(
+    "const [front] = await browser.tabs.query({ url: a0 + 'watch?v=vid1*' }); await browser.tabs.update(front.id, { active: true }); await browser.tabs.create({ url: a0 + 'watch?v=vid5aaaaaaa', active: false }); await new Promise((r) => setTimeout(r, 900)); return (await browser.runtime.sendMessage('popup')).settings.video;",
+    HOME,
+  );
+  assert.equal(inBackground, watched);
+  assert.equal(await ask(go, `${HOME}watch?v=vid5*`), short);
+  assert.equal(await ask(go, `${HOME}watch?v=vid1*`), watched);
+  await ask("for (const tab of await browser.tabs.query({ url: a0 + 'watch?v=vid5*' })) await browser.tabs.remove(tab.id)", HOME);
+  await firefox.show(youtube);
 });
 
 test("switches pressed right after each other all stay the way they were left", async () => {

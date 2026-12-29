@@ -52,7 +52,7 @@ ytd-thumbnail:active a.ytd-thumbnail {
 }
 
 /* Buttons and chips square off while they are pressed */
-.ytSpecButtonShapeNextHost,
+.ytSpecButtonShapeNextHost:not(.ytSideRailViewModelHideButton *),
 .ytChipShapeChip,
 .ytSearchboxComponentSearchButton {
   transition:

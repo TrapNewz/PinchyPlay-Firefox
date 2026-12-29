@@ -1,4 +1,7 @@
-/* The player. `scale` and `rotate` are used on their own, so they add to
+/* A `transition` replaces YouTube's, so each one here also names what YouTube
+   moves on the same element. Otherwise that would jump.
+
+   The player. `scale` and `rotate` are used on their own, so they add to
    YouTube's `transform` and never replace it. */
 @media (prefers-reduced-motion: no-preference) {
 
@@ -30,11 +33,14 @@
 
 /* The knob on the timeline pops up, and swells while it is dragged */
 .ytp-scrubber-button {
-  transition: scale var(--rt-spatial-fast), transform var(--rt-spatial-fast) !important;
+  transition:
+    scale var(--rt-spatial-fast),
+    transform var(--rt-spatial-fast),
+    background-color var(--rt-effect) !important;
 }
 .ytp-drag .ytp-scrubber-button { scale: 1.3; }
 .ytp-progress-list { transition: transform var(--rt-spatial-fast) !important; }
-.ytp-volume-panel { transition: width var(--rt-spatial-fast) !important; }
+.ytp-volume-panel { transition: width var(--rt-spatial-fast), margin var(--rt-spatial-fast) !important; }
 
 /* Play, pause and the arrow keys answer with a bounce */
 @keyframes rt-bezel {
@@ -54,12 +60,16 @@
   animation: rt-open var(--rt-spatial-fast) backwards;
 }
 .ytp-popup.ytp-contextmenu { transform-origin: top left; }
-.ytp-menuitem-toggle-checkbox::after { transition: left var(--rt-spatial-fast), background-color var(--rt-effect) !important; }
+.ytp-menuitem-toggle-checkbox::after { transition: transform var(--rt-spatial-fast), background-color var(--rt-effect) !important; }
 
 /* Suggestions after the video */
 .ytp-videowall-still,
-.ytp-modern-videowall-still,
-.ytp-ce-element { transition: scale var(--rt-spatial), opacity var(--rt-effect); }
+.ytp-modern-videowall-still {
+  transition: scale var(--rt-spatial), transform var(--rt-spatial), opacity var(--rt-effect), box-shadow var(--rt-effect);
+}
+.ytp-ce-element {
+  transition: scale var(--rt-spatial), opacity var(--rt-effect), border-color var(--rt-effect), visibility var(--rt-effect);
+}
 .ytp-videowall-still:hover,
 .ytp-modern-videowall-still:hover,
 .ytp-ce-element:hover { scale: 1.04; }

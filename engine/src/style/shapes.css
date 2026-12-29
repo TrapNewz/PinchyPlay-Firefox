@@ -122,14 +122,20 @@ ytd-live-chat-frame {
   border-radius: 20px !important;
   border-color: var(--rt-outline-variant) !important;
 }
+/* A decorated knob is a picture over a see-through one, which must stay so. */
 .ytp-play-progress,
-.ytp-swatch-background-color,
+.ytp-swatch-background-color:not(.ytp-decorated-scrubber-container *),
 .ytp-volume-slider-handle,
 .ytp-volume-slider-handle::before {
   background: var(--rt-player) !important;
 }
-.ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox {
+/* Only here is it a switch. In the right-click menu it is a check mark, which
+   YouTube draws as a background. */
+.ytp-settings-menu .ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox {
   background: var(--rt-player) !important;
+}
+.ytp-settings-menu .ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox::after {
+  background: var(--rt-on-player) !important;
 }
 .ytp-popup.ytp-settings-menu,
 .ytp-popup.ytp-contextmenu {
