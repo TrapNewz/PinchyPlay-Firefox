@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "RustTube",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A cleaner YouTube in Google's Material style: no ads, less waiting, small animations. Unofficial, not connected to YouTube.",
   "homepage_url": "https://github.com/TrapNewz/RustTube",
   "browser_specific_settings": {

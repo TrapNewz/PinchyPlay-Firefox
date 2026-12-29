@@ -108,27 +108,46 @@ function shrinkThumbnail({ url }) {
 
 let lastVideo;
 
-async function followVideo(_id, { url }, tab) {
+/** The video an address of YouTube is about, if it is about one. */
+function videoIn(address) {
+  if (!address?.startsWith("https://www.youtube.com/")) return undefined;
+  const { pathname, searchParams } = new URL(address);
+  const id = searchParams.get("v") ?? /^\/(?:shorts|live)\/([^/]+)/.exec(pathname)?.[1];
+  return /^[\w-]{11}$/.test(id ?? "") ? id : undefined;
+}
+
+const wantsVideoColor = () => settings?.on && settings.color === "video";
+
+/** Follows the tab someone looks at. A video opened in the background waits. */
+async function followTab({ url, active, incognito }) {
   // The color is saved, and nothing from a private window may be.
-  if (!settings?.on || settings.color !== "video" || tab.incognito) return;
-  const id = new URL(url).searchParams.get("v");
-  if (!/^[\w-]{11}$/.test(id ?? "") || id === lastVideo) return;
+  if (wantsVideoColor() && active && !incognito) await takeColorFrom(videoIn(url));
+}
+
+async function takeColorFrom(id) {
+  if (!id || id === lastVideo) return;
   lastVideo = id;
   try {
     const picture = await fetch(`https://i.ytimg.com/vi/${id}/mqdefault.jpg`);
+    // A missing thumbnail comes with a grey picture of its own.
+    if (!picture.ok) throw new Error(`answered ${picture.status}`);
     const bitmap = await createImageBitmap(await picture.blob(), { resizeWidth: 96, resizeHeight: 54 });
     const canvas = new OffscreenCanvas(96, 54).getContext("2d");
     canvas.drawImage(bitmap, 0, 0);
     const color = engine.seed(canvas.getImageData(0, 0, 96, 54).data);
     // Someone may have clicked on, or picked another color, in the meantime.
-    if (id === lastVideo && settings.color === "video") await change({ video: color });
+    if (id === lastVideo && wantsVideoColor()) await change({ video: color });
   } catch (error) {
-    lastVideo = undefined;
+    if (id === lastVideo) lastVideo = undefined;
     console.warn("RustTube could not read the thumbnail, the color stays.", error);
   }
 }
 
-browser.tabs.onUpdated.addListener(followVideo, { urls: [SITE], properties: ["url"] });
+browser.tabs.onUpdated.addListener((_id, _changes, tab) => followTab(tab), { urls: [SITE], properties: ["url"] });
+browser.tabs.onActivated.addListener(async ({ tabId }) => {
+  // Most tabs are not YouTube's, and most people have another color.
+  if (wantsVideoColor()) await followTab(await browser.tabs.get(tabId));
+});
 
 /* ---------- Filters ---------- */
 
@@ -158,11 +177,12 @@ async function change(changes) {
   await apply();
 }
 
+/** For the moment this color is chosen: the video that was looked at last. */
 async function followOpenVideo() {
   lastVideo = undefined;
   const tabs = await browser.tabs.query({ url: SITE });
-  const newest = tabs.sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
-  if (newest) await followVideo(newest.id, newest, newest);
+  const videos = tabs.filter(({ url, incognito }) => videoIn(url) && !incognito);
+  await takeColorFrom(videoIn(videos.sort((a, b) => b.lastAccessed - a.lastAccessed)[0]?.url));
 }
 
 browser.runtime.onMessage.addListener(async (message) => {

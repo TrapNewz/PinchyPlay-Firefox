@@ -62,6 +62,11 @@
   .ytp-autohide .ytp-chrome-bottom { opacity: 0; }
   .ytp-button { all: unset; cursor: pointer; width: 44px; } .ytp-button svg { width: 44px; fill: #fff; padding: 10px; box-sizing: border-box; }
   .ytSpecButtonShapeNextIcon { display: inline-block; width: 18px; height: 18px; border-radius: 6px; border: 2px solid; vertical-align: -4px; margin-right: 8px; }
+  /* These four are YouTube's real rules. */
+  .ytp-swatch-background-color { background-color: #f03; }
+  .ytp-decorated-scrubber-container .ytp-scrubber-button { background-color: transparent; }
+  .ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox { background: #e1002d; }
+  .ytp-contextmenu .ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"); }
   h1 { font: 700 20px/28px "YouTube Sans", Roboto; margin: 12px 0; }
   .ytSpecButtonShapeNextHost { height: 36px; padding: 0 16px; border-radius: 18px; }
   .ytSpecButtonShapeNextTonal { background: rgba(255,255,255,.1); }
@@ -123,6 +128,14 @@ function watch() {
       make("div", { id: "below" }, make("ytd-watch-metadata", {}, make("h1", {}, "Learning Rust in public, day 40"), make("div", { className: "row" }, make("div", { className: "avatar" }), make("b", {}, "Tiny Lab"), button("Filled", "Subscribe"), make("span", { style: "flex:1" }), make("button", { id: "like", onclick: (e) => e.currentTarget.setAttribute("aria-pressed", "true"), className: button("Tonal", "").className }, make("div", { className: "ytSpecButtonShapeNextIcon" }), "Like"), button("Tonal", "Share"), button("Tonal", "Save")), make("div", { id: "description", className: "ytd-watch-metadata" }, "84K views · 3 days ago. Today we borrow things and give them back.")), ...comments)),
     make("div", { id: "secondary" }, make("ytd-watch-next-secondary-results-renderer", {}, ...Array.from({ length: COUNT }, (_, i) => video(i + 3))))));
 }
+/** Parts of the player that YouTube only makes when they are needed. */
+window.openPlayerParts = () => {
+  const item = () => make("div", { className: "ytp-menuitem", attrs: { "aria-checked": "true" } }, make("div", { className: "ytp-menuitem-toggle-checkbox" }));
+  document.querySelector("#movie_player").append(
+    make("div", { className: "ytp-scrubber-container ytp-decorated-scrubber-container" }, make("div", { className: "ytp-scrubber-button ytp-swatch-background-color" })),
+    make("div", { className: "ytp-popup ytp-contextmenu" }, item()),
+    make("div", { className: "ytp-popup ytp-settings-menu" }, item()));
+};
 const manager = document.querySelector("ytd-page-manager");
 const draw = () => {
   const home = location.pathname !== "/watch";

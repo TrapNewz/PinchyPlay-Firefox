@@ -19,6 +19,8 @@ YouTube must never wait for RustTube. The engine works in the background page, b
 
 **Small movements use `scale`, `rotate` and `translate`,** not `transform`. YouTube uses `transform` itself, and one would replace the other. Even `scale` moves an element that YouTube shifted by a percentage: grow the frame around it instead.
 
+**A rule here can switch off something of YouTube's.** `background` removes pictures YouTube draws that way, like the check mark in the player's right-click menu. `transition` replaces YouTube's own, and whatever it leaves out jumps. Before adding either, look up the same element in YouTube's stylesheet.
+
 **Usage reports get an empty answer, not an error.** YouTube keeps failed reports and sends them again. View counts and watch history (`/api/stats/`) are not touched by this setting. uBlock's lists block the reports as well, but the switch decides.
 
 **uBlock's scriptlets, not only its addresses.** YouTube's ads come from the same addresses as its videos. uBlock takes them out with scriptlets that remove ads from the page's data. They are included unchanged in `extension/ublock/`.

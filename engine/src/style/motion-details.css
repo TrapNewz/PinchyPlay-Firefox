@@ -7,7 +7,11 @@
 ytd-masthead yt-icon,
 ytd-guide-entry-renderer yt-icon,
 ytd-mini-guide-entry-renderer yt-icon {
-  transition: scale var(--rt-spatial-fast), rotate var(--rt-spatial), translate var(--rt-spatial-fast);
+  transition:
+    scale var(--rt-spatial-fast),
+    rotate var(--rt-spatial),
+    translate var(--rt-spatial-fast),
+    transform var(--rt-spatial-fast);
 }
 button:hover > .ytSpecButtonShapeNextIcon,
 ytd-guide-entry-renderer a:hover yt-icon,
