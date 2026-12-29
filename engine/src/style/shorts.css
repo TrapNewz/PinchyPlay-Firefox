@@ -1,0 +1,8 @@
+ytd-rich-section-renderer:has(> #content > ytd-rich-shelf-renderer[is-shorts]),
+ytd-reel-shelf-renderer,
+grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+ytd-guide-entry-renderer:has(> a[title="Shorts"]),
+ytd-mini-guide-entry-renderer:has(> a[title="Shorts"]),
+ytd-search ytd-video-renderer:has(a#thumbnail[href^="/shorts/"]) {
+  display: none !important;
+}

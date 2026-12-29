@@ -1,0 +1,25 @@
+/* The browser skips layout and paint for what is outside the window. "auto"
+   remembers each real height, so the scrollbar does not jump. The number is
+   only the guess for something that was never on screen. */
+ytd-rich-item-renderer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 340px;
+  overflow-clip-margin: 16px;
+}
+ytd-search ytd-video-renderer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 220px;
+  overflow-clip-margin: 16px;
+}
+ytd-comment-thread-renderer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 110px;
+  overflow-clip-margin: 16px;
+}
+ytd-watch-next-secondary-results-renderer yt-lockup-view-model,
+ytd-compact-video-renderer,
+ytd-playlist-video-renderer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 102px;
+  overflow-clip-margin: 16px;
+}

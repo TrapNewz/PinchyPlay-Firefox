@@ -1,0 +1,16 @@
+/* YouTube's own advertising for itself. Ads in and around videos stay: hiding
+   them is an ad blocker's job. */
+ytd-statement-banner-renderer,
+ytd-rich-section-renderer:has(> #content > ytd-statement-banner-renderer),
+ytd-mealbar-promo-renderer,
+yt-mealbar-promo-renderer,
+ytd-banner-promo-renderer,
+ytd-primetime-promo-renderer,
+ytd-rich-section-renderer:has(> #content > ytd-primetime-promo-renderer),
+ytd-feed-nudge-renderer,
+ytd-merch-shelf-renderer,
+ytd-ticket-shelf-renderer,
+ytd-guide-entry-renderer:has(> a[href^="/premium"]),
+ytd-popup-container > tp-yt-paper-dialog:has(> yt-mealbar-promo-renderer) {
+  display: none !important;
+}

@@ -1,0 +1,14 @@
+/* The glow is a blurred copy of the video, drawn again and again while it plays */
+#cinematics.ytd-watch-flexy,
+#cinematics-container {
+  display: none !important;
+}
+ytd-app *::backdrop {
+  backdrop-filter: none !important;
+}
+#frosted-glass.ytd-app,
+ytd-masthead #background,
+.ytp-popup,
+.ytp-tooltip-text-wrapper {
+  backdrop-filter: none !important;
+}

@@ -1,0 +1,14 @@
+[package]
+name = "rusttube-engine"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+material-colors = { version = "0.5.0", default-features = false, features = ["libm", "quantize"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

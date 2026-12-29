@@ -1,0 +1,59 @@
+/* YouTube draws itself from these variables, so changing them recolours every
+   page, also parts that did not exist when this was written. The --yt-sys names
+   are the newer set. --rt-on tells content.js that the style is here. */
+html, html[dark] {
+  --rt-on: 1;
+  --yt-spec-base-background: var(--rt-surface) !important;
+  --yt-spec-raised-background: var(--rt-surface-container) !important;
+  --yt-spec-menu-background: var(--rt-surface-container) !important;
+  --yt-spec-inverted-background: var(--rt-inverse-surface) !important;
+  --yt-spec-additive-background: var(--rt-surface-high) !important;
+  --yt-spec-general-background-a: var(--rt-surface) !important;
+  --yt-spec-general-background-b: var(--rt-surface) !important;
+  --yt-spec-general-background-c: var(--rt-surface-low) !important;
+  --yt-spec-brand-background-solid: var(--rt-surface) !important;
+  --yt-spec-brand-background-primary: var(--rt-surface) !important;
+  --yt-spec-brand-background-secondary: var(--rt-surface-container) !important;
+  --yt-spec-text-primary: var(--rt-on-surface) !important;
+  --yt-spec-text-secondary: var(--rt-on-surface-variant) !important;
+  --yt-spec-text-disabled: var(--rt-outline) !important;
+  --yt-spec-text-primary-inverse: var(--rt-inverse-on-surface) !important;
+  --yt-spec-icon-inactive: var(--rt-on-surface) !important;
+  --yt-spec-icon-active-other: var(--rt-on-surface) !important;
+  --yt-spec-icon-disabled: var(--rt-outline) !important;
+  --yt-spec-brand-icon-active: var(--rt-primary) !important;
+  --yt-spec-brand-icon-inactive: var(--rt-on-surface-variant) !important;
+  --yt-spec-call-to-action: var(--rt-primary) !important;
+  --yt-spec-call-to-action-inverse: var(--rt-on-primary) !important;
+  --yt-spec-suggested-action: var(--rt-secondary-container) !important;
+  --yt-spec-suggested-action-inverse: var(--rt-on-secondary-container) !important;
+  --yt-spec-themed-blue: var(--rt-primary) !important;
+  --yt-spec-badge-chip-background: var(--rt-surface-container) !important;
+  --yt-spec-button-chip-background-hover: var(--rt-surface-highest) !important;
+  --yt-spec-10-percent-layer: var(--rt-outline-variant) !important;
+  --yt-spec-outline: var(--rt-outline-variant) !important;
+  --yt-spec-touch-response: var(--rt-on-surface) !important;
+  --yt-spec-mono-filled-hover: var(--rt-primary) !important;
+  --yt-spec-mono-tonal-hover: var(--rt-surface-highest) !important;
+  --yt-spec-selected-nav-text: var(--rt-on-secondary-container) !important;
+  --yt-sys-color-baseline--base-background: var(--rt-surface) !important;
+  --yt-sys-color-baseline--raised-background: var(--rt-surface-container) !important;
+  --yt-sys-color-baseline--menu-background: var(--rt-surface-container) !important;
+  --yt-sys-color-baseline--inverted-background: var(--rt-inverse-surface) !important;
+  --yt-sys-color-baseline--additive-background: var(--rt-surface-high) !important;
+  --yt-sys-color-baseline--outline: var(--rt-outline-variant) !important;
+  --yt-sys-color-baseline--text-primary: var(--rt-on-surface) !important;
+  --yt-sys-color-baseline--text-secondary: var(--rt-on-surface-variant) !important;
+  --yt-sys-color-baseline--text-disabled: var(--rt-outline) !important;
+  --yt-sys-color-baseline--text-primary-inverse: var(--rt-inverse-on-surface) !important;
+  --yt-sys-color-baseline--call-to-action: var(--rt-primary) !important;
+  --yt-sys-color-baseline--themed-blue: var(--rt-primary) !important;
+  --yt-sys-color-baseline--mono-filled-hover: var(--rt-primary) !important;
+  --yt-sys-color-baseline--mono-tonal-hover: var(--rt-surface-highest) !important;
+  background-color: var(--rt-surface) !important;
+  scrollbar-color: var(--rt-outline-variant) transparent;
+}
+::selection {
+  background: var(--rt-primary-container);
+  color: var(--rt-on-primary-container);
+}

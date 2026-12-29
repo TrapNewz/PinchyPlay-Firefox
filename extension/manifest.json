@@ -1,0 +1,36 @@
+{
+  "manifest_version": 2,
+  "name": "RustTube",
+  "version": "0.1.0",
+  "description": "A faster, cleaner YouTube in Google's Material style. Unofficial, not connected to YouTube.",
+  "homepage_url": "https://github.com/TrapNewz/RustTube",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rusttube@trapnewz",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": { "48": "icon.svg", "96": "icon.svg", "128": "icon.svg" },
+  "permissions": [
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "https://www.youtube.com/*",
+    "https://i.ytimg.com/*"
+  ],
+  "background": { "scripts": ["engine.js", "background.js"] },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_action": {
+    "default_title": "RustTube",
+    "default_icon": "icon.svg",
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": ["fonts/google-sans-flex.woff2"]
+}

@@ -1,0 +1,122 @@
+/* Only opacity and transform run for longer than a moment: the browser moves
+   those without laying the page out again. Radius and colour change on one
+   small element at a time. */
+@media (prefers-reduced-motion: no-preference) {
+
+/* Lists arrive one after the other, never more than 100 ms behind */
+@keyframes rt-rise {
+  from { opacity: 0; transform: translateY(28px) scale(.97); }
+}
+@keyframes rt-fade {
+  from { opacity: 0; }
+}
+ytd-rich-item-renderer,
+ytd-search ytd-video-renderer,
+ytd-search yt-lockup-view-model,
+ytd-watch-next-secondary-results-renderer yt-lockup-view-model,
+ytd-compact-video-renderer {
+  animation: rt-rise var(--rt-spatial) backwards, rt-fade var(--rt-effect) backwards;
+}
+ytd-rich-item-renderer:nth-child(4n + 2) { animation-delay: 25ms; }
+ytd-rich-item-renderer:nth-child(4n + 3) { animation-delay: 50ms; }
+ytd-rich-item-renderer:nth-child(4n) { animation-delay: 75ms; }
+
+/* A new page fades in. Opacity only: a transform here would pull YouTube's
+   fixed chip bar out of place. */
+html[rt-arrived] ytd-browse,
+html[rt-arrived] ytd-search,
+html[rt-arrived] ytd-watch-flexy #below,
+html[rt-arrived] ytd-watch-flexy #secondary {
+  animation: rt-fade var(--rt-effect) backwards;
+}
+
+/* Thumbnails lift under the pointer and give way when pressed */
+.ytThumbnailViewModelImage,
+ytd-thumbnail a.ytd-thumbnail {
+  transition: transform var(--rt-spatial), border-radius var(--rt-spatial-fast);
+}
+yt-lockup-view-model:hover .ytThumbnailViewModelImage,
+ytd-video-renderer:hover ytd-thumbnail a.ytd-thumbnail,
+ytd-compact-video-renderer:hover ytd-thumbnail a.ytd-thumbnail,
+ytd-rich-grid-media:hover ytd-thumbnail a.ytd-thumbnail {
+  transform: scale(1.025);
+  border-radius: 24px !important;
+}
+yt-lockup-view-model:active .ytThumbnailViewModelImage,
+ytd-thumbnail:active a.ytd-thumbnail {
+  transform: scale(.97);
+}
+
+/* Buttons and chips square off while they are pressed */
+.yt-spec-button-shape-next,
+.ytSpecButtonShapeNextHost,
+.ytChipShapeChip,
+.ytSearchboxComponentSearchButton {
+  transition:
+    border-radius var(--rt-spatial-fast),
+    background-color var(--rt-effect),
+    color var(--rt-effect) !important;
+}
+.yt-spec-button-shape-next:active,
+.ytSpecButtonShapeNextHost:active,
+.ytChipShapeChip:active {
+  border-radius: 8px !important;
+}
+.ytSearchboxComponentInputBox,
+ytd-searchbox #container {
+  transition: background-color var(--rt-effect), box-shadow var(--rt-effect) !important;
+}
+ytd-guide-entry-renderer a,
+ytd-mini-guide-entry-renderer a,
+#description.ytd-watch-metadata {
+  transition: background-color var(--rt-effect), border-radius var(--rt-spatial-fast) !important;
+}
+ytd-guide-entry-renderer a:active,
+ytd-mini-guide-entry-renderer a:active {
+  border-radius: 14px !important;
+}
+
+/* Menus and windows grow out of their corner */
+@keyframes rt-open {
+  from { opacity: 0; transform: scale(.86); }
+}
+ytd-menu-popup-renderer,
+ytd-multi-page-menu-renderer,
+.ytContextualSheetLayoutHost {
+  transform-origin: top right;
+  animation: rt-open var(--rt-spatial-fast) backwards;
+}
+.ytSearchboxComponentSuggestionsContainer {
+  transform-origin: top;
+  animation: rt-open var(--rt-spatial-fast) backwards;
+}
+tp-yt-paper-dialog {
+  animation: rt-open var(--rt-spatial) backwards;
+}
+
+/* The line at the top while the next page is on its way. content.js adds it.
+   It moves by transform, so it keeps going while YouTube is busy. */
+yt-page-navigation-progress { display: none !important; }
+#rt-wait {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2300;
+  height: 6px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--rt-effect);
+}
+#rt-wait[on] { opacity: 1; }
+#rt-wait::before {
+  content: "";
+  position: absolute;
+  inset: 0 -48px;
+  background: var(--rt-primary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='6'%3E%3Cpath d='M-12 3Q0-1 12 3T36 3T60 3' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") repeat-x;
+}
+#rt-wait[on]::before { animation: rt-wave .9s linear infinite; }
+@keyframes rt-wave {
+  from { transform: translateX(-48px); }
+}
+}

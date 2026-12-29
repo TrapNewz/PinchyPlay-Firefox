@@ -1,0 +1,168 @@
+/* Top bar */
+ytd-masthead #background,
+#frosted-glass.ytd-app {
+  background: var(--rt-surface) !important;
+  backdrop-filter: none !important;
+}
+
+/* Search: a filled pill, as in Google's apps */
+.ytSearchboxComponentInputBox,
+ytd-searchbox #container {
+  background: var(--rt-surface-high) !important;
+  border: 0 !important;
+  border-radius: 28px 0 0 28px !important;
+  box-shadow: inset 0 0 0 0 var(--rt-primary) !important;
+  padding-left: 20px !important;
+}
+.ytSearchboxComponentInputBoxHasFocus,
+.ytSearchboxComponentInputBox:focus-within,
+ytd-searchbox #container:focus-within {
+  background: var(--rt-surface-highest) !important;
+  box-shadow: inset 0 0 0 2px var(--rt-primary) !important;
+}
+.ytSearchboxComponentSearchButton,
+#search-icon-legacy.ytd-searchbox {
+  background: var(--rt-secondary-container) !important;
+  color: var(--rt-on-secondary-container) !important;
+  border: 0 !important;
+  border-radius: 0 28px 28px 0 !important;
+}
+.ytSearchboxComponentSuggestionsContainer {
+  background: var(--rt-surface-container) !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+}
+
+/* Side menu: the current page sits in a pill */
+ytd-guide-entry-renderer a,
+ytd-guide-entry-renderer tp-yt-paper-item {
+  border-radius: 28px !important;
+}
+ytd-guide-entry-renderer[active] a,
+ytd-guide-entry-renderer[active] a:hover {
+  background: var(--rt-secondary-container) !important;
+  color: var(--rt-on-secondary-container) !important;
+}
+ytd-guide-entry-renderer:not([active]) a:hover,
+ytd-mini-guide-entry-renderer a:hover {
+  background: var(--rt-surface-high) !important;
+}
+ytd-mini-guide-entry-renderer,
+ytd-mini-guide-entry-renderer a {
+  border-radius: 20px !important;
+}
+
+/* Filter chips: a chosen chip changes shape as well as colour */
+.ytChipShapeChip,
+yt-chip-cloud-chip-renderer:not(:has(chip-shape)) {
+  background: var(--rt-surface-high) !important;
+  color: var(--rt-on-surface) !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+}
+.ytChipShapeChip:hover {
+  background: var(--rt-surface-highest) !important;
+}
+.ytChipShapeActive.ytChipShapeChip,
+yt-chip-cloud-chip-renderer[selected]:not(:has(chip-shape)) {
+  background: var(--rt-primary) !important;
+  color: var(--rt-on-primary) !important;
+  border-radius: 18px !important;
+}
+
+/* Buttons. YouTube is moving from the first class name to the second. */
+.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
+.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled {
+  background: var(--rt-primary) !important;
+  color: var(--rt-on-primary) !important;
+}
+.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
+  background: var(--rt-secondary-container) !important;
+  color: var(--rt-on-secondary-container) !important;
+}
+.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal:hover,
+.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal:hover {
+  background: var(--rt-primary-container) !important;
+  color: var(--rt-on-primary-container) !important;
+}
+.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--outline,
+.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextOutline {
+  border-color: var(--rt-outline-variant) !important;
+}
+
+/* Videos in a list */
+ytd-thumbnail a.ytd-thumbnail,
+ytd-thumbnail .ytd-thumbnail yt-image,
+.ytThumbnailViewModelHost,
+.ytThumbnailViewModelImage,
+ytd-playlist-thumbnail a.ytd-playlist-thumbnail {
+  border-radius: 16px !important;
+}
+ytd-thumbnail a.ytd-thumbnail,
+.ytThumbnailViewModelImage {
+  background-color: var(--rt-surface-high) !important;
+}
+.ytBadgeShapeThumbnailDefault,
+.badge-shape-wiz--thumbnail-default,
+ytd-thumbnail-overlay-time-status-renderer {
+  border-radius: 8px !important;
+}
+
+/* Video page */
+ytd-watch-metadata #description.ytd-watch-metadata {
+  background: var(--rt-surface-container) !important;
+  border-radius: 20px !important;
+}
+ytd-watch-metadata #description.ytd-watch-metadata:hover {
+  background: var(--rt-surface-high) !important;
+}
+ytd-playlist-panel-renderer #container,
+ytd-engagement-panel-section-list-renderer,
+ytd-live-chat-frame {
+  border-radius: 20px !important;
+  border-color: var(--rt-outline-variant) !important;
+}
+.ytp-play-progress,
+.ytp-swatch-background-color,
+.ytp-volume-slider-handle,
+.ytp-volume-slider-handle::before {
+  background: var(--rt-player) !important;
+}
+.ytp-menuitem[aria-checked="true"] .ytp-menuitem-toggle-checkbox {
+  background: var(--rt-player) !important;
+}
+.ytp-popup.ytp-settings-menu,
+.ytp-popup.ytp-contextmenu {
+  border-radius: 20px !important;
+}
+
+/* Menus, windows, small messages */
+ytd-menu-popup-renderer,
+ytd-multi-page-menu-renderer,
+.ytContextualSheetLayoutHost,
+tp-yt-paper-dialog {
+  background: var(--rt-surface-container) !important;
+  border-radius: 20px !important;
+}
+tp-yt-paper-dialog {
+  border-radius: 28px !important;
+}
+tp-yt-paper-toast,
+.ytToastHost {
+  border-radius: 12px !important;
+}
+tp-yt-paper-tooltip #tooltip,
+.ytp-tooltip-text {
+  border-radius: 8px !important;
+}
+
+/* Keyboard users see where they are */
+ytd-app :focus-visible {
+  outline: 2px solid var(--rt-primary) !important;
+  outline-offset: 2px;
+}
+ytd-app input:focus-visible,
+ytd-app [contenteditable]:focus-visible {
+  outline: 0 !important;
+}
