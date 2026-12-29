@@ -11,7 +11,9 @@ YouTube must never wait for RustTube. The engine works in the background page, b
 
 **The font answers to YouTube's names.** An `@font-face` called Roboto replaces YouTube's without a rule for every element. It is inside the stylesheet as data, because a file that websites can load would let them recognize each installation.
 
-**Only the first screen is animated.** Animating every card took longer than the speed settings save (36 ms of layout instead of 26 on 300 videos). Measure with `tests/firefox/speed.mjs` after changing `motion.css` or `offscreen.css`.
+**Only the first screen is animated.** Animating every card took longer than the speed settings save: 36 ms of layout instead of 26 on 300 videos. Now it is 20. Measure with `tests/firefox/speed.mjs` after changing `motion.css` or `offscreen.css`.
+
+**Small movements use `scale`, `rotate` and `translate`,** not `transform`. YouTube uses `transform` itself, and one would replace the other.
 
 **Usage reports get an empty answer, not an error.** YouTube keeps failed reports and sends them again. View counts and watch history (`/api/stats/`) are not touched by this setting.
 

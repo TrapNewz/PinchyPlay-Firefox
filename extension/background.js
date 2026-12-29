@@ -104,8 +104,9 @@ function shrinkThumbnail({ url }) {
 
 let lastVideo;
 
-async function followVideo(_tab, { url }) {
-  if (!settings?.on || settings.color !== "video") return;
+async function followVideo(_id, { url }, tab) {
+  // The color is saved, and nothing from a private window may be.
+  if (!settings?.on || settings.color !== "video" || tab.incognito) return;
   const id = new URL(url).searchParams.get("v");
   if (!/^[\w-]{11}$/.test(id ?? "") || id === lastVideo) return;
   lastVideo = id;
@@ -157,7 +158,7 @@ async function followOpenVideo() {
   lastVideo = undefined;
   const tabs = await browser.tabs.query({ url: SITE });
   const newest = tabs.sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
-  if (newest) await followVideo(newest.id, newest);
+  if (newest) await followVideo(newest.id, newest, newest);
 }
 
 browser.runtime.onMessage.addListener(async (message) => {

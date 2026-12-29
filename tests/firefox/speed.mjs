@@ -35,32 +35,53 @@ const MEASURE = `
 const site = await openSite();
 const firefox = await openFirefox({ site });
 try {
-  const results = {};
+  const runs = {};
   const measure = async (name) => {
     await firefox.go(`https://www.youtube.com/?n=${videos}`);
-    const runs = [];
-    for (let i = 0; i < 12; i++) runs.push(await firefox.runAsync(MEASURE));
-    const ms = (pick) => `${median(runs.slice(2).map(pick)).toFixed(1)} ms`;
-    results[name] = {
-      "page: layout": ms((r) => r.drawn[0]),
-      "page: until shown": ms((r) => r.drawn[1]),
-      "window resized: layout": ms((r) => r.resized[0]),
-    };
+    // The first two are for warming up.
+    for (let i = 0; i < 9; i++) {
+      const run = await firefox.runAsync(MEASURE);
+      if (i > 1) (runs[name] ??= []).push(run);
+    }
   };
-  await measure("YouTube alone");
   await firefox.install(xpi);
-  await measure("RustTube");
   const youtube = await firefox.current();
   const popup = await firefox.tab();
   await firefox.show(popup);
   await firefox.go(POPUP);
   await firefox.until("return document.body.hasAttribute('ready')", "the settings");
-  await firefox.run("document.querySelector('[data-setting=skipOffscreen]').click()");
-  await new Promise((done) => setTimeout(done, 500));
-  await firefox.show(youtube);
-  await measure("RustTube, drawing everything");
-  console.log(`${videos} videos on the page`);
-  console.table(results);
+  const set = async (changes) => {
+    await firefox.show(popup);
+    await firefox.runAsync("browser.runtime.sendMessage({ change: arguments[0] }).then(arguments[1])", changes);
+    await firefox.show(youtube);
+  };
+  // In turns, so that a computer that is busy for a moment slows down all of them.
+  const ways = {
+    "YouTube alone": { on: false },
+    RustTube: { on: true, skipOffscreen: true, motion: "expressive" },
+    "RustTube, no animation": { on: true, skipOffscreen: true, motion: "off" },
+    "RustTube, drawing everything": { on: true, skipOffscreen: false, motion: "expressive" },
+  };
+  for (let round = 0; round < 6; round++) {
+    for (const [name, settings] of Object.entries(ways)) {
+      await set(settings);
+      await measure(name);
+    }
+  }
+  const ms = (name, pick) => `${median(runs[name].map(pick)).toFixed(1)} ms`;
+  console.log(`${videos} videos on the page, middle of ${runs.RustTube.length} runs`);
+  console.table(
+    Object.fromEntries(
+      Object.keys(ways).map((name) => [
+        name,
+        {
+          "page: layout": ms(name, (r) => r.drawn[0]),
+          "page: until shown": ms(name, (r) => r.drawn[1]),
+          "window resized: layout": ms(name, (r) => r.resized[0]),
+        },
+      ]),
+    ),
+  );
 } finally {
   await firefox.close();
   site.close();

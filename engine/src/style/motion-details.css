@@ -1,0 +1,150 @@
+/* Small answers all over the page. Each moves one little thing, by opacity,
+   scale, rotate or translate, so it costs nothing while nobody touches it. */
+@media (prefers-reduced-motion: no-preference) {
+
+/* Icons in buttons */
+.yt-spec-button-shape-next__icon,
+.ytSpecButtonShapeNextIcon,
+ytd-masthead yt-icon,
+ytd-guide-entry-renderer yt-icon,
+ytd-mini-guide-entry-renderer yt-icon {
+  transition: scale var(--rt-spatial-fast), rotate var(--rt-spatial), translate var(--rt-spatial-fast);
+}
+button:hover > .yt-spec-button-shape-next__icon,
+button:hover > .ytSpecButtonShapeNextIcon,
+ytd-guide-entry-renderer a:hover yt-icon,
+ytd-mini-guide-entry-renderer a:hover yt-icon { scale: 1.14; }
+button:active > .yt-spec-button-shape-next__icon,
+button:active > .ytSpecButtonShapeNextIcon,
+ytd-guide-entry-renderer a:active yt-icon,
+ytd-mini-guide-entry-renderer a:active yt-icon { scale: .82; }
+
+/* Like, dislike, save: whatever is switched on jumps for joy */
+@keyframes rt-like {
+  0% { scale: .5; rotate: -24deg; }
+  45% { scale: 1.4; rotate: 10deg; }
+  70% { scale: .92; rotate: -4deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+button[aria-pressed="true"] > .yt-spec-button-shape-next__icon,
+button[aria-pressed="true"] > .ytSpecButtonShapeNextIcon {
+  animation: rt-like .5s ease-out;
+}
+
+/* Top bar */
+@keyframes rt-ring {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: 16deg; }
+  40% { rotate: -13deg; }
+  60% { rotate: 8deg; }
+  80% { rotate: -4deg; }
+}
+ytd-notification-topbar-button-renderer yt-icon { transform-origin: top; }
+ytd-notification-topbar-button-renderer:hover yt-icon { animation: rt-ring .7s ease-in-out; }
+#guide-button.ytd-masthead:hover yt-icon { scale: 1.1; }
+#guide-button.ytd-masthead:active yt-icon { rotate: 90deg; }
+.ytSearchboxComponentSearchButton:hover yt-icon { scale: 1.16; rotate: -14deg; }
+.ytSearchboxComponentSearchButton:active { border-radius: 10px !important; }
+#logo.ytd-topbar-logo-renderer { transition: scale var(--rt-spatial-fast); }
+#logo.ytd-topbar-logo-renderer:hover { scale: 1.04; }
+#logo.ytd-topbar-logo-renderer:active { scale: .95; }
+
+/* Channel pictures turn from a circle into a rounded square */
+.yt-spec-avatar-shape__image,
+.ytSpecAvatarShapeImage,
+#avatar-btn img,
+#avatar.ytd-video-owner-renderer img {
+  transition: border-radius var(--rt-spatial), scale var(--rt-spatial);
+}
+a:hover > .yt-spec-avatar-shape .yt-spec-avatar-shape__image,
+.yt-spec-avatar-shape:hover .yt-spec-avatar-shape__image,
+.ytSpecAvatarShapeHost:hover .ytSpecAvatarShapeImage,
+#avatar-btn:hover img,
+#avatar.ytd-video-owner-renderer:hover img {
+  border-radius: 32% !important;
+  scale: 1.06;
+}
+
+/* Side menu: the pill opens from its middle */
+@keyframes rt-pill {
+  from { clip-path: inset(0 34% round 28px); }
+  to { clip-path: inset(0 0 round 28px); }
+}
+@keyframes rt-slide {
+  from { opacity: 0; translate: -14px 0; }
+}
+ytd-guide-entry-renderer[active] a { animation: rt-pill var(--rt-spatial) backwards; }
+ytd-guide-section-renderer:nth-child(-n + 2) ytd-guide-entry-renderer:nth-child(-n + 8) {
+  animation: rt-slide var(--rt-spatial) backwards;
+}
+
+/* Filter chips slide in one by one, and the chosen one pops */
+@keyframes rt-pop {
+  from { scale: .86; }
+}
+yt-chip-cloud-chip-renderer:nth-child(-n + 10) { animation: rt-slide var(--rt-spatial) backwards; }
+.ytChipShapeActive.ytChipShapeChip { animation: rt-pop var(--rt-spatial-fast); }
+
+/* Rows of a menu follow its corner */
+@keyframes rt-drop {
+  from { opacity: 0; translate: 0 -10px; }
+}
+ytd-menu-popup-renderer #items > *,
+.ytContextualSheetLayoutHost yt-list-item-view-model,
+ytd-multi-page-menu-renderer #sections > *,
+ytd-notification-renderer:nth-child(-n + 8) {
+  animation: rt-drop var(--rt-spatial-fast) backwards;
+}
+
+/* One delay for everything that comes in a row */
+ytd-guide-entry-renderer:nth-child(2), yt-chip-cloud-chip-renderer:nth-child(2),
+ytd-menu-popup-renderer #items > :nth-child(2), yt-list-item-view-model:nth-child(2),
+ytd-comment-thread-renderer:nth-child(2), ytd-notification-renderer:nth-child(2) { animation-delay: 18ms; }
+ytd-guide-entry-renderer:nth-child(3), yt-chip-cloud-chip-renderer:nth-child(3),
+ytd-menu-popup-renderer #items > :nth-child(3), yt-list-item-view-model:nth-child(3),
+ytd-comment-thread-renderer:nth-child(3), ytd-notification-renderer:nth-child(3) { animation-delay: 36ms; }
+ytd-guide-entry-renderer:nth-child(4), yt-chip-cloud-chip-renderer:nth-child(4),
+ytd-menu-popup-renderer #items > :nth-child(4), yt-list-item-view-model:nth-child(4),
+ytd-comment-thread-renderer:nth-child(4), ytd-notification-renderer:nth-child(4) { animation-delay: 54ms; }
+ytd-guide-entry-renderer:nth-child(n + 5), yt-chip-cloud-chip-renderer:nth-child(n + 5),
+ytd-menu-popup-renderer #items > :nth-child(n + 5), yt-list-item-view-model:nth-child(n + 5),
+ytd-comment-thread-renderer:nth-child(n + 5), ytd-notification-renderer:nth-child(n + 5) { animation-delay: 72ms; }
+
+/* Video page: what unfolds comes from above, comments from below */
+ytd-comment-thread-renderer:nth-child(-n + 8),
+ytd-playlist-video-renderer:nth-child(-n + 10),
+yt-page-header-view-model {
+  animation: rt-rise var(--rt-spatial) backwards;
+}
+ytd-text-inline-expander[is-expanded] #expanded,
+ytd-comment-replies-renderer #expander-contents {
+  animation: rt-drop var(--rt-spatial) backwards;
+}
+
+/* Titles and pictures in lists */
+.ytLockupMetadataViewModelTitle,
+#video-title { transition: color var(--rt-effect); }
+yt-lockup-view-model:hover .ytLockupMetadataViewModelTitle,
+ytd-video-renderer:hover #video-title { color: var(--rt-primary) !important; }
+.ytBadgeShapeThumbnailDefault,
+.badge-shape-wiz--thumbnail-default { transition: scale var(--rt-spatial-fast); }
+yt-lockup-view-model:hover .ytBadgeShapeThumbnailDefault,
+yt-lockup-view-model:hover .badge-shape-wiz--thumbnail-default { scale: 1.1; }
+ytm-shorts-lockup-view-model a { transition: scale var(--rt-spatial); }
+ytm-shorts-lockup-view-model a:hover { scale: 1.025; }
+ytm-shorts-lockup-view-model a:active { scale: .97; }
+
+/* Messages, switches and the dark behind a window */
+tp-yt-paper-toast { transition: transform var(--rt-spatial), opacity var(--rt-effect) !important; }
+tp-yt-paper-toggle-button .toggle-button { transition: transform var(--rt-spatial-fast), background-color var(--rt-effect) !important; }
+tp-yt-iron-overlay-backdrop { transition: opacity var(--rt-spatial-slow) !important; }
+
+/* Grey boxes breathe while YouTube loads the real thing */
+@keyframes rt-breathe {
+  from { opacity: .45; }
+}
+#home-page-skeleton,
+ytd-ghost-grid-renderer {
+  animation: rt-breathe .8s ease-in-out infinite alternate;
+}
+}

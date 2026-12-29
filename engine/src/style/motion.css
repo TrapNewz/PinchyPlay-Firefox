@@ -78,10 +78,7 @@ ytd-mini-guide-entry-renderer a:active {
   border-radius: 14px !important;
 }
 
-/* Menus and windows grow out of their corner */
-@keyframes rt-open {
-  from { opacity: 0; transform: scale(.86); }
-}
+/* Menus and windows grow out of their corner (rt-open is in motion-player.css) */
 ytd-menu-popup-renderer,
 ytd-multi-page-menu-renderer,
 .ytContextualSheetLayoutHost {

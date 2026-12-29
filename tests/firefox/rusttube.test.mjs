@@ -121,6 +121,19 @@ test("the line at the top shows while the next page loads", async () => {
   await firefox.until("return !document.documentElement.hasAttribute('rt-arrived')", "the page to settle");
 });
 
+test("small things move: the like button, the player's buttons and its controls", async () => {
+  await firefox.go(`${HOME}watch?v=vid1aaaaaaa`);
+  await firefox.run("document.querySelector('#like').click()");
+  assert.equal(await style("#like > div", "animationName"), "rt-like");
+
+  assert.equal(await style(".ytp-play-button svg", "scale"), "none");
+  await firefox.mouse(await firefox.find(".ytp-play-button"));
+  await firefox.until("return getComputedStyle(document.querySelector('.ytp-play-button svg')).scale === '1.14'", "the button to grow");
+
+  await firefox.run("document.querySelector('#movie_player').classList.add('ytp-autohide')");
+  await firefox.until("return getComputedStyle(document.querySelector('.ytp-chrome-bottom')).translate === '0px 14px'", "the controls to leave");
+});
+
 test("settings change an open page at once", async () => {
   popup = await firefox.tab();
   await firefox.show(popup);

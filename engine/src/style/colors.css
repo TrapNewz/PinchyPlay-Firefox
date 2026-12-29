@@ -49,6 +49,7 @@ html, html[dark] {
   --yt-sys-color-baseline--themed-blue: var(--rt-primary) !important;
   --yt-sys-color-baseline--mono-filled-hover: var(--rt-primary) !important;
   --yt-sys-color-baseline--mono-tonal-hover: var(--rt-surface-highest) !important;
+  --paper-spinner-color: var(--rt-primary) !important;
   background-color: var(--rt-surface) !important;
   scrollbar-color: var(--rt-outline-variant) transparent;
 }

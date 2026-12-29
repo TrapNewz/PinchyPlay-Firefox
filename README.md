@@ -23,19 +23,20 @@ Unofficial. Not connected to YouTube, Google or uBlock Origin.
 
 It also connects to YouTube's picture servers early, and Google's font comes with the extension instead of being downloaded.
 
-**Look.** Eight colors: four from Google, Violet, Catppuccin Mocha, one that follows the thumbnail of the video, and one you pick. Light and dark follow YouTube. Movement uses Material's springs, or calmer ones, or none, and stays off if your computer is set to reduce motion. YouTube's own promotions are hidden, and Shorts if you like.
+**Look.** Eight colors: four from Google, Violet, Catppuccin Mocha, one that follows the thumbnail of the video, and one you pick. Light and dark follow YouTube. YouTube's own promotions are hidden, and Shorts if you like.
+
+**Animation.** Lists arrive one after the other, the player's controls glide, the like button jumps, the bell rings, channel pictures change shape, menus grow out of their corner. All of it follows Material's springs. There is a calmer set, or none, and it stays off if your computer is set to reduce motion.
 
 ## How much faster?
 
-Measured in Firefox 162 on a pretend YouTube page with 300 videos (`node tests/firefox/speed.mjs`):
+Time Firefox needs to lay out the page, on a pretend YouTube with 300 videos (Firefox 162, middle of 42 runs, `node tests/firefox/speed.mjs`):
 
-| | YouTube's page alone | With RustTube |
+| | Page alone | With RustTube |
 | --- | --- | --- |
-| Layout | 33 ms | 23 ms |
-| Until it is on screen | 50 ms | 37 ms |
-| Layout after resizing the window | 9 ms | 3 ms |
+| Opening the page | 26 ms | 20 ms |
+| Resizing the window | 7 ms | 3 ms |
 
-With 60 videos there is no real difference. The pretend page has none of YouTube's own code, so these numbers show what the extension saves Firefox, not how many seconds the real site takes.
+With 60 videos there is no difference, so this helps on pages you have scrolled for a while. The pretend page has none of YouTube's own code: the numbers show what RustTube saves Firefox, not how many seconds the real site takes.
 
 ## Install
 

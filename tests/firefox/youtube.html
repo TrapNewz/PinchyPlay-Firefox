@@ -57,6 +57,10 @@
   #cinematics { position: absolute; inset: -40px; filter: blur(60px); background: #274060; }
   .ytp-progress-bar { position: absolute; inset: auto 12px 48px; height: 4px; background: rgba(255,255,255,.3); }
   .ytp-play-progress { width: 40%; height: 100%; background: linear-gradient(to right, #f03 80%, #ff2791); }
+  .ytp-chrome-bottom { position: absolute; inset: auto 12px 0; height: 44px; display: flex; justify-content: space-between; transition: opacity .1s; }
+  .ytp-autohide .ytp-chrome-bottom { opacity: 0; }
+  .ytp-button { all: unset; cursor: pointer; width: 44px; } .ytp-button svg { width: 44px; fill: #fff; padding: 10px; box-sizing: border-box; }
+  .yt-spec-button-shape-next__icon { display: inline-block; width: 18px; height: 18px; border-radius: 6px; border: 2px solid; vertical-align: -4px; margin-right: 8px; }
   h1 { font: 700 20px/28px "YouTube Sans", Roboto; margin: 12px 0; }
   .yt-spec-button-shape-next { height: 36px; padding: 0 16px; border-radius: 18px; }
   .yt-spec-button-shape-next--tonal { background: rgba(255,255,255,.1); }
@@ -89,6 +93,7 @@
 <ytd-popup-container></ytd-popup-container>
 <script>
 const make = (tag, props = {}, ...kids) => { const { attrs = {}, ...rest } = props; const e = Object.assign(document.createElement(tag), rest); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
+const icon = () => { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.append(document.createElementNS(svg.namespaceURI, "path")); svg.firstChild.setAttribute("d", "M7 5v14l12-7z"); return svg; };
 const query = new URLSearchParams(location.search);
 const COUNT = Number(query.get("n") ?? 24);
 if (query.has("light")) document.documentElement.removeAttribute("dark");
@@ -113,8 +118,8 @@ function browse() {
 function watch() {
   const comments = Array.from({ length: COUNT }, (_, i) => make("ytd-comment-thread-renderer", {}, make("div", {}, make("div", { className: "avatar" }), make("div", {}, make("b", {}, "@viewer" + i), make("div", {}, "This made my morning. ".repeat(i % 5 + 1))))));
   return make("ytd-watch-flexy", {}, make("div", { id: "columns" },
-    make("div", { id: "primary" }, make("div", { id: "cinematics", className: "ytd-watch-flexy" }), make("div", { id: "movie_player", className: "html5-video-player" }, make("div", { className: "ytp-progress-bar" }, make("div", { className: "ytp-play-progress ytp-swatch-background-color" }))),
-      make("div", { id: "below" }, make("ytd-watch-metadata", {}, make("h1", {}, "Learning Rust in public, day 40"), make("div", { className: "row" }, make("div", { className: "avatar" }), make("b", {}, "Tiny Lab"), button("filled", "Subscribe"), make("span", { style: "flex:1" }), button("tonal", "Like"), button("tonal", "Share"), button("tonal", "Save")), make("div", { id: "description", className: "ytd-watch-metadata" }, "84K views · 3 days ago. Today we borrow things and give them back.")), ...comments)),
+    make("div", { id: "primary" }, make("div", { id: "cinematics", className: "ytd-watch-flexy" }), make("div", { id: "movie_player", className: "html5-video-player" }, make("div", { className: "ytp-chrome-bottom" }, make("button", { className: "ytp-button ytp-play-button" }, icon()), make("button", { className: "ytp-button ytp-settings-button" }, icon())), make("div", { className: "ytp-progress-bar" }, make("div", { className: "ytp-play-progress ytp-swatch-background-color" }))),
+      make("div", { id: "below" }, make("ytd-watch-metadata", {}, make("h1", {}, "Learning Rust in public, day 40"), make("div", { className: "row" }, make("div", { className: "avatar" }), make("b", {}, "Tiny Lab"), button("filled", "Subscribe"), make("span", { style: "flex:1" }), make("button", { id: "like", onclick: (e) => e.currentTarget.setAttribute("aria-pressed", "true"), className: button("tonal", "").className }, make("div", { className: "yt-spec-button-shape-next__icon" }), "Like"), button("tonal", "Share"), button("tonal", "Save")), make("div", { id: "description", className: "ytd-watch-metadata" }, "84K views · 3 days ago. Today we borrow things and give them back.")), ...comments)),
     make("div", { id: "secondary" }, make("ytd-watch-next-secondary-results-renderer", {}, ...Array.from({ length: COUNT }, (_, i) => video(i + 3))))));
 }
 const manager = document.querySelector("ytd-page-manager");

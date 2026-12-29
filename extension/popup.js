@@ -55,6 +55,7 @@ for (const [list, rows] of [["#ads", ADS], ["#speed", SPEED], ["#look", LOOK]]) 
 function show({ settings, choices, css, reportsStopped, filters }) {
   theme.textContent = css;
   document.body.toggleAttribute("off", !settings.on);
+  document.body.toggleAttribute("still", settings.motion === "off");
   $("main").inert = !settings.on;
 
   if (!$(".swatches").childElementCount) {
@@ -131,9 +132,11 @@ async function change(changes) {
 $("#update").addEventListener("click", async ({ target }) => {
   target.disabled = true;
   target.textContent = "Checking";
+  document.body.setAttribute("busy", "");
   const mine = ++latest;
   const state = await browser.runtime.sendMessage("update");
   target.textContent = "Update";
+  document.body.removeAttribute("busy");
   if (mine === latest) show(state);
   target.disabled = false;
 });

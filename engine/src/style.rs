@@ -12,7 +12,11 @@ use std::fmt::Write;
 const FONT: &str = include_str!("style/font.css");
 const COLORS: &str = include_str!("style/colors.css");
 const SHAPES: &str = include_str!("style/shapes.css");
-const MOTION: &str = include_str!("style/motion.css");
+const MOTION: [&str; 3] = [
+    include_str!("style/motion.css"),
+    include_str!("style/motion-player.css"),
+    include_str!("style/motion-details.css"),
+];
 const PROMOS: &str = include_str!("style/promos.css");
 const SHORTS: &str = include_str!("style/shorts.css");
 const OFFSCREEN: &str = include_str!("style/offscreen.css");
@@ -36,7 +40,9 @@ pub fn page(settings: &Settings, ads: &[String]) -> String {
         (settings.font, FONT),
         (true, COLORS),
         (true, SHAPES),
-        (settings.motion != Motion::Off, MOTION),
+        (settings.motion != Motion::Off, MOTION[0]),
+        (settings.motion != Motion::Off, MOTION[1]),
+        (settings.motion != Motion::Off, MOTION[2]),
         (settings.hide_promos, PROMOS),
         (settings.hide_shorts, SHORTS),
         (settings.skip_offscreen, OFFSCREEN),
