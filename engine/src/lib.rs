@@ -6,12 +6,14 @@
 //! [`input`], writes there, calls one function, and reads the answer at
 //! [`output`]. The number a function returns is the length of its answer.
 
+pub mod filters;
 pub mod motion;
 pub mod requests;
 pub mod settings;
 pub mod style;
 pub mod theme;
 
+use filters::{Answer, Blocker};
 use settings::Settings;
 use std::cell::RefCell;
 
@@ -23,6 +25,7 @@ struct Buffers {
 
 thread_local! {
     static BUFFERS: RefCell<Buffers> = RefCell::default();
+    static BLOCKER: RefCell<Option<Blocker>> = const { RefCell::new(None) };
 }
 
 /// Makes room for `len` bytes and says where to write them.
@@ -57,7 +60,61 @@ pub extern "C" fn settings() -> usize {
 /// Settings in, the stylesheet for YouTube out.
 #[unsafe(no_mangle)]
 pub extern "C" fn stylesheet() -> usize {
-    answer(|saved| style::page(&Settings::read(saved)))
+    BLOCKER.with_borrow(|blocker| {
+        let hide = blocker.as_ref().map_or(&[][..], |b| &b.page.hide);
+        answer(|saved| style::page(&Settings::read(saved), hide))
+    })
+}
+
+/// A whole filter list in, the rules that matter on YouTube out. `trusted` is 1
+/// for uBlock's own lists.
+#[unsafe(no_mangle)]
+pub extern "C" fn pick(trusted: u32) -> usize {
+    answer(|list| filters::pick(&String::from_utf8_lossy(list), trusted == 1))
+}
+
+/// Picked rules in, [`filters::PageRules`] out. From now on [`check`] uses them.
+#[unsafe(no_mangle)]
+pub extern "C" fn block() -> usize {
+    answer(|rules| {
+        let blocker = Blocker::new(&String::from_utf8_lossy(rules));
+        let page = serde_json::to_string(&blocker.page).unwrap_or_default();
+        BLOCKER.set(Some(blocker));
+        page
+    })
+}
+
+/// Address, page, type and method in, one per line. Out comes 0 to let it
+/// through, 1 to block it, or 2 to ask the address in [`output`] instead.
+/// `length` tells how long that is.
+#[unsafe(no_mangle)]
+pub extern "C" fn check() -> u32 {
+    let mut verdict = Answer::Allow;
+    BLOCKER.with_borrow(|blocker| {
+        answer(|request| {
+            let request = String::from_utf8_lossy(request);
+            let mut part = request.split('\n');
+            let mut next = || part.next().unwrap_or_default();
+            if let Some(blocker) = blocker {
+                verdict = blocker.check(next(), next(), next(), next());
+            }
+            match &verdict {
+                Answer::Rewrite(url) => url.clone(),
+                _ => String::new(),
+            }
+        });
+    });
+    match verdict {
+        Answer::Allow => 0,
+        Answer::Block => 1,
+        Answer::Rewrite(_) => 2,
+    }
+}
+
+/// How long the last answer is.
+#[unsafe(no_mangle)]
+pub extern "C" fn length() -> usize {
+    BUFFERS.with_borrow(|b| b.output.len())
 }
 
 /// Settings in, colours and swatches for the settings window out.

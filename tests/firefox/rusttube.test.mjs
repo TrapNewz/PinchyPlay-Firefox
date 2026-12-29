@@ -69,11 +69,48 @@ test("usage reports are answered here, everything else gets through", async () =
       const reply = await fetch(path, { method: "POST", body: "{}" });
       return [reply.status, await reply.json()];
     };
-    Promise.all(["/youtubei/v1/log_event?alt=json", "/youtubei/v1/player", "/api/stats/watchtime"].map(ask))
+    Promise.all(["/youtubei/v1/log_event?alt=json", "/youtubei/v1/next", "/api/stats/watchtime"].map(ask))
       .then(done, (error) => done(String(error)));
   `);
   assert.deepEqual(replies, [[200, {}], [200, { from: "server" }], [200, { from: "server" }]]);
   assert.ok(!site.seen.some((request) => request.includes("log_event")));
+});
+
+// What a page looks like to someone who watches: is there an ad anywhere?
+const LOOK_FOR_ADS = `
+  const done = arguments[0];
+  const ask = (path) => fetch(path, { method: "POST", body: "{}" }).then((reply) => reply.json());
+  const askOldWay = (path) => new Promise((resolve) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", path);
+    request.onload = () => resolve(JSON.parse(request.responseText));
+    request.send("{}");
+  });
+  const ads = (data) => ["adPlacements", "playerAds", "adSlots"].filter((key) => data[key] !== undefined);
+  (async () => {
+    const [fetched, requested] = [await ask("/youtubei/v1/player?a=1"), await askOldWay("/youtubei/v1/player?b=1")];
+    done({
+      first: ads(ytInitialPlayerResponse),
+      fetched: ads(fetched),
+      requested: ads(requested),
+      titles: [ytInitialPlayerResponse, fetched, requested].map((data) => data.videoDetails.title),
+      tracker: await fetch("https://googleads.g.doubleclick.net/pagead/id").then(() => "answered", () => "blocked"),
+      inList: getComputedStyle(document.querySelector("#ad")).display,
+    });
+  })().catch((error) => done(String(error)));
+`;
+
+test("uBlock's filters take the ads out and leave the video in", async () => {
+  await firefox.go(HOME);
+  assert.deepEqual(await firefox.runAsync(LOOK_FOR_ADS), {
+    first: [],
+    fetched: [],
+    requested: [],
+    titles: ["A video", "A video", "A video"],
+    tracker: "blocked",
+    inList: "none",
+  });
+  assert.ok(!site.seen.some((request) => request.includes("doubleclick")));
 });
 
 test("the line at the top shows while the next page loads", async () => {
@@ -143,6 +180,36 @@ test("switches pressed right after each other all stay the way they were left", 
   await firefox.show(youtube);
 });
 
+test("new filters are fetched and work at once", async () => {
+  const update = async () => {
+    await firefox.show(popup);
+    await firefox.run("document.querySelector('#update').click()");
+    await firefox.until("return document.querySelector('#update').textContent === 'Update'", "the update");
+    const text = await firefox.run("return document.querySelector('#filters').textContent");
+    await firefox.show(youtube);
+    return text;
+  };
+  await firefox.go(HOME);
+  assert.notEqual(await style("#logo", "display"), "none");
+
+  // Only this one list can be had. The others stay as they are.
+  site.lists["quick-fixes.min.txt"] = "! Title: Quick fixes\n! Expires: 12 hours\nyoutube.com###logo\nyoutube.com###guide:has-text(Shorts)\n";
+  assert.match(await update(), /Could not update/);
+  await firefox.until("return getComputedStyle(document.querySelector('#logo')).display === 'none'", "the new filter");
+  await firefox.until("return getComputedStyle(document.querySelector('#guide')).display === 'none'", "the filter that reads text");
+  assert.equal(await style("#ad", "display"), "none");
+
+  // An error page in place of a list changes nothing.
+  site.lists["quick-fixes.min.txt"] = "<html>Sorry</html>";
+  assert.match(await update(), /Could not update/);
+  assert.equal(await style("#logo", "display"), "none");
+
+  for (const name of ["filters", "quick-fixes", "privacy", "unbreak", "badware"]) site.lists[`${name}.min.txt`] = "! Title: Empty\n";
+  site.lists["easylist.txt"] = site.lists["easyprivacy.txt"] = "[Adblock Plus 2.0]\n";
+  assert.match(await update(), /Checked just now/);
+  await firefox.until("return getComputedStyle(document.querySelector('#logo')).display !== 'none'", "the filter to go");
+});
+
 test("switched off, YouTube looks and works like YouTube", async () => {
   await firefox.go(HOME);
   await choose('[data-setting="on"]');
@@ -157,6 +224,21 @@ test("switched off, YouTube looks and works like YouTube", async () => {
 
   await choose('[data-setting="on"]');
   await firefox.until("return getComputedStyle(document.documentElement).getPropertyValue('--rt-primary')", "the style to return");
+});
+
+test("with the ad blocker off, the ads are there", async () => {
+  await choose('[data-setting="blockAds"]');
+  await firefox.until("return getComputedStyle(document.querySelector('#ad')).display !== 'none'", "the ad in the list");
+  await firefox.go(HOME);
+  assert.deepEqual(await firefox.runAsync(LOOK_FOR_ADS), {
+    first: ["adPlacements", "playerAds", "adSlots"],
+    fetched: ["adPlacements", "adSlots"],
+    requested: ["adPlacements", "adSlots"],
+    titles: ["A video", "A video", "A video"],
+    tracker: "answered",
+    inList: "block",
+  });
+  await choose('[data-setting="blockAds"]');
 });
 
 test("choices are still there when the settings open again", async () => {

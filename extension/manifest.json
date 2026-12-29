@@ -14,12 +14,17 @@
   "icons": { "48": "icon.svg", "96": "icon.svg", "128": "icon.svg" },
   "permissions": [
     "storage",
+    "alarms",
     "webRequest",
     "webRequestBlocking",
     "https://www.youtube.com/*",
-    "https://i.ytimg.com/*"
+    "https://i.ytimg.com/*",
+    "https://*.googlevideo.com/*",
+    "https://*.doubleclick.net/*",
+    "https://*.googlesyndication.com/*",
+    "https://*.googleadservices.com/*"
   ],
-  "background": { "scripts": ["engine.js", "background.js"] },
+  "background": { "scripts": ["engine.js", "ads.js", "background.js"] },
   "browser_action": {
     "default_title": "RustTube",
     "default_icon": "icon.svg",

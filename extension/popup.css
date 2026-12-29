@@ -22,7 +22,7 @@ header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 20px 12px;
+  padding: 16px 28px 12px;
   background: var(--rt-surface);
 }
 h1 { flex: 1; font-size: 22px; line-height: 28px; font-weight: 500; }
@@ -119,8 +119,29 @@ h2 { padding: 4px 16px 8px; font-size: 14px; line-height: 20px; font-weight: 500
 .row:last-child { border-end-start-radius: 24px; border-end-end-radius: 24px; }
 .row:hover { background: var(--rt-surface-high); }
 .row:active { border-radius: 24px; }
+.row.still { cursor: auto; }
+.row.still, .row.still:hover { background: var(--rt-surface-container); }
+.row.still:active { border-radius: 4px 4px 24px 24px; }
 .row span { flex: 1; }
 .row small { display: block; font-size: 12px; line-height: 16px; color: var(--rt-on-surface-variant); }
+
+button {
+  flex: none;
+  min-width: 92px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--rt-secondary-container);
+  color: var(--rt-on-secondary-container);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-radius var(--rt-spatial-fast), background-color var(--rt-effect);
+}
+button:hover { background: var(--rt-primary-container); color: var(--rt-on-primary-container); }
+button:active { border-radius: 8px; }
+button:disabled { opacity: .38; cursor: auto; }
 
 input[role="switch"] {
   appearance: none;

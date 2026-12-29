@@ -1,5 +1,6 @@
 "use strict";
 
+const ADS = [["blockAds", "Block ads", "In videos, between them and in lists"]];
 const SPEED = [
   ["skipOffscreen", "Skip what's off screen", "Long pages stay quick"],
   ["stopReports", "Stop usage reports", "Watch history keeps working"],
@@ -40,8 +41,8 @@ function toggle(key) {
   return input;
 }
 
-for (const [list, rows] of [["#speed", SPEED], ["#look", LOOK]]) {
-  $(list).append(
+for (const [list, rows] of [["#ads", ADS], ["#speed", SPEED], ["#look", LOOK]]) {
+  $(list).prepend(
     ...rows.map(([key, title, note]) => {
       const words = make("span", {}, title);
       if (note) words.append(make("small", {}, note));
@@ -51,7 +52,7 @@ for (const [list, rows] of [["#speed", SPEED], ["#look", LOOK]]) {
 }
 
 /** Draws what the engine says. The first time it also makes the swatches. */
-function show({ settings, choices, css, reportsStopped }) {
+function show({ settings, choices, css, reportsStopped, filters }) {
   theme.textContent = css;
   document.body.toggleAttribute("off", !settings.on);
   $("main").inert = !settings.on;
@@ -81,12 +82,25 @@ function show({ settings, choices, css, reportsStopped }) {
   for (const input of document.querySelectorAll("[data-setting]")) {
     input.checked = settings[input.dataset.setting];
   }
+  $("#update").disabled = !settings.blockAds;
+  $("#filters").textContent = filters.failed
+    ? "Could not update, using the ones from before"
+    : `Checked ${ago(filters.checked)}`;
   $("#count").hidden = !reportsStopped;
   $("#count").textContent =
     reportsStopped === 1
       ? "1 usage report stopped since Firefox started"
       : `${reportsStopped.toLocaleString()} usage reports stopped since Firefox started`;
   document.body.setAttribute("ready", "");
+}
+
+function ago(time) {
+  const minutes = Math.round((time - Date.now()) / 60_000);
+  if (minutes > -1) return "just now";
+  const words = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  if (minutes > -60) return words.format(minutes, "minute");
+  if (minutes > -1440) return words.format(Math.round(minutes / 60), "hour");
+  return words.format(Math.round(minutes / 1440), "day");
 }
 
 const hex = (hue) => {
@@ -114,7 +128,21 @@ async function change(changes) {
   if (mine === latest) show(state);
 }
 
+$("#update").addEventListener("click", async ({ target }) => {
+  target.disabled = true;
+  target.textContent = "Checking";
+  const mine = ++latest;
+  const state = await browser.runtime.sendMessage("update");
+  target.textContent = "Update";
+  if (mine === latest) show(state);
+  target.disabled = false;
+});
+
 document.addEventListener("change", ({ target }) => {
+  // Ads are taken out while a page loads, so an open page has to load again.
+  if (target.dataset.setting === "blockAds") {
+    target.closest(".row").querySelector("small").textContent = "Reload YouTube to see the change";
+  }
   if (target.dataset.setting) change({ [target.dataset.setting]: target.checked });
   else if (target.name === "motion" || target.name === "color") change({ [target.name]: target.value });
   else if (target.id === "hue") change({ custom: hex(Number(target.value)) });

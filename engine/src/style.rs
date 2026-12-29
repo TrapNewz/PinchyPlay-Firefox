@@ -18,8 +18,9 @@ const SHORTS: &str = include_str!("style/shorts.css");
 const OFFSCREEN: &str = include_str!("style/offscreen.css");
 const GLOW: &str = include_str!("style/glow.css");
 
-/// The stylesheet for YouTube. Empty when RustTube is switched off.
-pub fn page(settings: &Settings) -> String {
+/// The stylesheet for YouTube. Empty when RustTube is switched off. `ads` are
+/// the selectors from the filter lists.
+pub fn page(settings: &Settings, ads: &[String]) -> String {
     if !settings.on {
         return String::new();
     }
@@ -43,6 +44,12 @@ pub fn page(settings: &Settings) -> String {
     ] {
         if wanted {
             squeeze(part, &mut css);
+        }
+    }
+    if settings.block_ads {
+        // One rule each: a selector Firefox cannot read only takes itself out.
+        for selector in ads.iter().map(String::as_str).chain(["[rt-ad]"]) {
+            let _ = write!(css, "{selector}{{display:none!important}}");
         }
     }
     css
@@ -128,7 +135,14 @@ mod tests {
     fn css(change: impl FnOnce(&mut Settings)) -> String {
         let mut settings = Settings::default();
         change(&mut settings);
-        page(&settings)
+        page(&settings, &["ytd-ad-slot-renderer".to_owned()])
+    }
+
+    #[test]
+    fn ads_are_hidden_only_when_that_is_wanted() {
+        let rule = "ytd-ad-slot-renderer{display:none!important}";
+        assert!(css(|_| ()).contains(rule));
+        assert!(!css(|s| s.block_ads = false).contains(rule));
     }
 
     #[test]

@@ -33,6 +33,8 @@ pub enum Motion {
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub on: bool,
+    /// uBlock Origin's filters, see [`crate::filters`].
+    pub block_ads: bool,
     pub color: Color,
     /// `#rrggbb`, used by [`Color::Custom`].
     pub custom: String,
@@ -55,6 +57,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             on: true,
+            block_ads: true,
             color: Color::Blue,
             custom: "#00897b".into(),
             video: "#4285f4".into(),

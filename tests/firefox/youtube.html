@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <title>YouTube</title>
 <script>window.styledAtStart = getComputedStyle(document.documentElement).getPropertyValue("--rt-primary");</script>
+<script>
+  // YouTube puts the first video's data, ads included, right into the page.
+  var ytInitialPlayerResponse = { videoDetails: { title: "A video" }, adPlacements: [{}], playerAds: [{}], adSlots: [{}] };
+</script>
 <style>
   /* Stand-ins for YouTube's own rules: enough to see whether ours win. */
   @font-face { font-family: Roboto; font-weight: 300 900; src: url("https://www.youtube.com/s/roboto.woff2"); unicode-range: U+0000-00FF; }
@@ -100,7 +104,8 @@ const button = (kind, text) => make("button", { className: `yt-spec-button-shape
 
 function browse() {
   const items = Array.from({ length: COUNT }, (_, i) => make("ytd-rich-item-renderer", {}, make("div", { id: "content" }, video(i))));
-  items.splice(6, 0,
+  items.splice(2, 0, make("ytd-rich-item-renderer", { id: "ad" }, make("div", { id: "content" }, make("ytd-ad-slot-renderer", {}, "Buy this"))));
+  items.splice(7, 0,
     make("ytd-rich-section-renderer", { id: "promo" }, make("div", { id: "content" }, make("ytd-statement-banner-renderer"))),
     make("ytd-rich-section-renderer", { id: "shorts" }, make("div", { id: "content" }, make("ytd-rich-shelf-renderer", { attrs: { "is-shorts": "" } }, "Shorts"))));
   return make("ytd-browse", {}, chips(), make("ytd-rich-grid-renderer", {}, make("div", { id: "contents" }, ...items)));

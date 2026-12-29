@@ -19,6 +19,15 @@ async function loadEngine() {
     settings: (saved) => (text(JSON.stringify(saved)), JSON.parse(answer(wasm.settings()))),
     stylesheet: (settings) => (text(JSON.stringify(settings)), answer(wasm.stylesheet())),
     popup: (settings) => (text(JSON.stringify(settings)), JSON.parse(answer(wasm.popup()))),
+    pick: (list, trusted) => (text(list), answer(wasm.pick(trusted ? 1 : 0))),
+    block: (rules) => (text(rules), JSON.parse(answer(wasm.block()))),
+    /** What the filters say about a request, in the words of webRequest. */
+    check: (url, page, type, method) => {
+      text(`${url}\n${page}\n${type}\n${method}`);
+      const verdict = wasm.check();
+      if (verdict === 0) return undefined;
+      return verdict === 1 ? { cancel: true } : { redirectUrl: answer(wasm.length()) };
+    },
     isReport: (url) => (text(url), wasm.verdict() === 1),
     smallThumbnail: (url) => (text(url), answer(wasm.thumbnail())),
     seed: (pixels) => (send(pixels), `#${wasm.seed().toString(16).padStart(6, "0")}`),

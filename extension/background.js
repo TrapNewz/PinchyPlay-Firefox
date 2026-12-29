@@ -6,12 +6,18 @@ const REPORTS = [
   "https://www.youtube.com/error_204*",
   "https://www.youtube.com/csi_204*",
 ];
+const PICTURES = ["https://i.ytimg.com/vi/*", "https://i.ytimg.com/vi_webp/*"];
+// Every address in the manifest. HOSTS in filters.rs is the same list.
+const SEEN = browser.runtime.getManifest().permissions.filter((permission) => permission.startsWith("https://"));
 
 let engine;
 let settings;
 let font;
 let css = "";
-let registration;
+let adRules;
+let adCode = "";
+let registrations = [];
+let filtersFailed = false;
 let reportsStopped = 0;
 let started = false;
 
@@ -22,35 +28,44 @@ let queue = Promise.resolve();
 const apply = () => (queue = queue.then(applyNow, applyNow));
 
 async function applyNow() {
-  listen(browser.webRequest.onBeforeRequest, stopReport, settings.on && settings.stopReports, REPORTS);
-  listen(browser.webRequest.onBeforeRequest, shrinkThumbnail, settings.on && settings.smallThumbnails, [
-    "https://i.ytimg.com/vi/*",
-    "https://i.ytimg.com/vi_webp/*",
+  const { on, blockAds, stopReports, smallThumbnails } = settings;
+  listen(stopReport, on && (stopReports || blockAds), REPORTS);
+  listen(shrinkThumbnail, on && smallThumbnails, PICTURES);
+  listen(filterRequest, on && blockAds, SEEN);
+
+  const nextCss = engine.stylesheet(settings).replaceAll("RT_FONT", font);
+  const nextAdCode = on && blockAds ? await scriptletCode(adRules.scriptlets, "MAIN") : "";
+  const newStyle = nextCss !== css;
+  if (!newStyle && nextAdCode === adCode) return;
+  css = nextCss;
+  adCode = nextAdCode;
+
+  // Pages opened from now on get both before they draw or run anything. The
+  // style travels inside a script, because Firefox cannot take back a stylesheet
+  // that was registered as one, and settings should change open pages too.
+  const old = registrations;
+  const early = { matches: [SITE], runAt: "document_start" };
+  registrations = await Promise.all([
+    ...(css ? [browser.contentScripts.register({ ...early, js: pageScripts() })] : []),
+    ...(adCode
+      ? [browser.contentScripts.register({ ...early, js: [{ code: adCode }], world: "MAIN", allFrames: true, matchAboutBlank: true })]
+      : []),
   ]);
+  await Promise.all(old.map((registration) => registration.unregister()));
 
-  const next = engine.stylesheet(settings).replaceAll("RT_FONT", font);
-  if (next === css) return;
-  css = next;
-
-  // Pages opened from now on get the style before they draw anything. The style
-  // travels inside a script, because Firefox cannot take back a stylesheet that
-  // was registered as one, and settings should change open pages too.
-  const old = registration;
-  registration = css
-    ? await browser.contentScripts.register({ matches: [SITE], js: pageScripts(), runAt: "document_start" })
-    : undefined;
-  await old?.unregister();
-
+  if (!newStyle) return;
   const tabs = await browser.tabs.query({ url: SITE, discarded: false });
   await Promise.allSettled(tabs.map(({ id }) => restyle(id)));
 }
 
-const pageScripts = () => [{ code: `var rustTubeStyle = ${JSON.stringify(css)};` }, { file: "content.js" }];
+/** What content.js gets to know. */
+const pageState = () => ({ css, hideByText: settings.on && settings.blockAds ? adRules.hideByText : [] });
+const pageScripts = () => [{ code: `var rustTube = ${JSON.stringify(pageState())};` }, { file: "content.js" }];
 
 /** Gives an open page the current style. */
 async function restyle(tab) {
   try {
-    await browser.tabs.sendMessage(tab, { css });
+    await browser.tabs.sendMessage(tab, pageState());
   } catch {
     // Nobody there: the page is older than RustTube, or was opened while it was off.
     if (!css) return;
@@ -58,7 +73,8 @@ async function restyle(tab) {
   }
 }
 
-function listen(event, listener, wanted, urls) {
+function listen(listener, wanted, urls) {
+  const event = browser.webRequest.onBeforeRequest;
   if (wanted === event.hasListener(listener)) return;
   if (wanted) event.addListener(listener, { urls }, ["blocking"]);
   else event.removeListener(listener);
@@ -71,6 +87,12 @@ function stopReport({ url, type }) {
   reportsStopped += 1;
   // An empty answer counts as delivered, so YouTube does not keep it for later.
   return type === "xmlhttprequest" ? { redirectUrl: "data:application/json,{}" } : { cancel: true };
+}
+
+function filterRequest({ url, type, method, documentUrl }) {
+  // Usage reports are on uBlock's lists as well, but get an answer above.
+  if (engine.isReport(url)) return {};
+  return engine.check(url, documentUrl ?? url, type, method.toLowerCase()) ?? {};
 }
 
 function shrinkThumbnail({ url }) {
@@ -103,6 +125,26 @@ async function followVideo(_tab, { url }) {
 
 browser.tabs.onUpdated.addListener(followVideo, { urls: [SITE], properties: ["url"] });
 
+/* ---------- Filters ---------- */
+
+let updating;
+
+/** Looks for new filters. Two calls at once share one look. */
+const updateFilters = (options) =>
+  (updating ??= (async () => {
+    const { changed, failed } = await updateLists(engine, options);
+    filtersFailed = failed;
+    if (!changed) return;
+    adRules = engine.block(allRules());
+    await apply();
+  })().finally(() => (updating = undefined)));
+
+browser.alarms.onAlarm.addListener(async () => {
+  await ready;
+  if (started && settings.on && settings.blockAds) await updateFilters();
+});
+browser.alarms.create("filters", { delayInMinutes: 1, periodInMinutes: 60 });
+
 /* ---------- Settings ---------- */
 
 async function change(changes) {
@@ -125,7 +167,13 @@ browser.runtime.onMessage.addListener(async (message) => {
     await change(message.change);
     if (message.change.color === "video") await followOpenVideo();
   }
-  return { settings, reportsStopped, ...engine.popup(settings) };
+  if (message === "update") await updateFilters({ now: true });
+  return { settings, reportsStopped, filters: filterState(), ...engine.popup(settings) };
+});
+
+const filterState = () => ({
+  checked: Math.min(...Object.values(lists).map(({ checked }) => checked)),
+  failed: filtersFailed,
 });
 
 /* ---------- Start ---------- */
@@ -137,8 +185,14 @@ async function loadFont() {
 
 async function start() {
   let saved;
-  [engine, font, saved] = await Promise.all([loadEngine(), loadFont(), browser.storage.local.get("settings")]);
+  [engine, font, saved] = await Promise.all([
+    loadEngine(),
+    loadFont(),
+    browser.storage.local.get("settings"),
+    loadLists(),
+  ]);
   settings = engine.settings(saved.settings ?? {});
+  adRules = engine.block(allRules());
   await apply();
   started = true;
 }

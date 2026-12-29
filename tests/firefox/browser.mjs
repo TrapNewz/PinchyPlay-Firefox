@@ -60,7 +60,10 @@ export async function openFirefox({ site, prefs = {}, size = [1440, 900] }) {
             "extensions.webextensions.uuids": JSON.stringify({ [ID]: UUID }),
             "ui.systemUsesDarkTheme": 1,
             // YouTube's addresses lead to this computer.
-            "network.dns.localDomains": "www.youtube.com,i.ytimg.com,yt3.ggpht.com",
+            "network.dns.localDomains": [
+              "www.youtube.com", "i.ytimg.com", "yt3.ggpht.com", "googleads.g.doubleclick.net",
+              "ublockorigin.github.io", "ublockorigin.pages.dev", "cdn.jsdelivr.net",
+            ].join(),
             "network.socket.forcePort": `443=${site.port}`,
             // geckodriver turns early connections off, people have them on.
             "network.http.speculative-parallel-limit": 20,

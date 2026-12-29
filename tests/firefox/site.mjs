@@ -44,6 +44,14 @@ function picture(id, width, height) {
   ]);
 }
 
+/** What YouTube says about a video, with ads in it. */
+const PLAYER = {
+  from: "server",
+  videoDetails: { title: "A video" },
+  adPlacements: [{ adPlacementRenderer: { kind: "START" } }],
+  adSlots: [{ adSlotRenderer: {} }],
+};
+
 const PAGE = readFileSync(join(import.meta.dirname, "youtube.html"), "utf8");
 
 export async function openSite() {
@@ -51,11 +59,13 @@ export async function openSite() {
   const [key, cert] = [join(temp, "key.pem"), join(temp, "cert.pem")];
   execFileSync("openssl", [
     "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "2",
-    "-subj", "/CN=www.youtube.com", "-addext", "subjectAltName=DNS:*.youtube.com,DNS:*.ytimg.com,DNS:*.ggpht.com",
+    "-subj", "/CN=www.youtube.com", "-addext", "subjectAltName=DNS:*.youtube.com,DNS:*.ytimg.com,DNS:*.ggpht.com,DNS:*.g.doubleclick.net,DNS:ublockorigin.github.io,DNS:ublockorigin.pages.dev,DNS:cdn.jsdelivr.net",
     "-keyout", key, "-out", cert,
   ], { stdio: "ignore" });
 
   const seen = [];
+  /** Filter lists this site hands out, by file name. */
+  const lists = {};
   const connections = [];
   const site = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (request, response) => {
     const url = new URL(request.url, `https://${request.headers.host}`);
@@ -69,7 +79,17 @@ export async function openSite() {
       const small = url.pathname.includes("mqdefault");
       return send("image/png", picture(id, small ? 320 : 640, small ? 180 : 360));
     }
+    if (url.host === "googleads.g.doubleclick.net") {
+      response.setHeader("access-control-allow-origin", "*");
+      return send("application/json", "{}");
+    }
+    if (url.host === "ublockorigin.github.io") {
+      response.setHeader("access-control-allow-origin", "*");
+      const list = lists[url.pathname.split("/").at(-1)];
+      return list === undefined ? send("text/html", "<h1>Not here</h1>", 404) : send("text/plain; charset=utf-8", list);
+    }
     if (url.host !== "www.youtube.com") return send("text/plain", "", 404);
+    if (url.pathname === "/youtubei/v1/player") return send("application/json", JSON.stringify(PLAYER));
     if (url.pathname.startsWith("/youtubei/") || url.pathname.startsWith("/api/")) {
       return send("application/json", JSON.stringify({ from: "server" }));
     }
@@ -84,6 +104,7 @@ export async function openSite() {
   return {
     port: site.address().port,
     seen,
+    lists,
     connections,
     forget: () => ((seen.length = 0), (connections.length = 0)),
     close() {

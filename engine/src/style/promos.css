@@ -1,5 +1,5 @@
-/* YouTube's own advertising for itself. Ads in and around videos stay: hiding
-   them is an ad blocker's job. */
+/* YouTube's own advertising for itself. Ads in and around videos are the
+   business of filters.rs. */
 ytd-statement-banner-renderer,
 ytd-rich-section-renderer:has(> #content > ytd-statement-banner-renderer),
 ytd-mealbar-promo-renderer,

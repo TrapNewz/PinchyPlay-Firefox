@@ -1,6 +1,6 @@
 "use strict";
 // Runs inside YouTube, so it stays small: everything here costs loading time.
-// background.js puts the stylesheet in rustTubeStyle right before this runs.
+// background.js puts the stylesheet and more in rustTube right before this runs.
 (() => {
   const root = document.documentElement;
   const page = window.wrappedJSObject;
@@ -9,7 +9,7 @@
      its rules, and can be swapped while the page is open. */
   const sheet = new page.CSSStyleSheet();
   sheet.rustTube = true;
-  sheet.replaceSync(rustTubeStyle);
+  sheet.replaceSync(rustTube.css);
   const attach = () => {
     const sheets = page.document.adoptedStyleSheets;
     if (sheets.includes(sheet)) return;
@@ -18,10 +18,40 @@
     sheets.push(sheet);
   };
   attach();
-  browser.runtime.onMessage.addListener(({ css }) => {
+  browser.runtime.onMessage.addListener(({ css, hideByText }) => {
     sheet.replaceSync(css);
+    watchText(hideByText);
     return Promise.resolve();
   });
+
+  // A few filters hide things by what they say, which CSS cannot do.
+  let watcher;
+  function watchText(rules) {
+    watcher?.disconnect();
+    for (const element of document.querySelectorAll("[rt-ad]")) element.removeAttribute("rt-ad");
+    if (!rules.length) return;
+    const tests = rules.map(([selector, text]) => {
+      const [, pattern, flags] = /^\/(.+)\/(\w*)$/.exec(text) ?? [];
+      return [selector, pattern ? new RegExp(pattern, flags) : { test: (words) => words.includes(text) }];
+    });
+    let waiting = false;
+    const look = () => {
+      waiting = false;
+      for (const [selector, test] of tests) {
+        for (const element of document.querySelectorAll(selector)) {
+          element.toggleAttribute("rt-ad", test.test(element.textContent));
+        }
+      }
+    };
+    watcher = new MutationObserver(() => {
+      if (waiting) return;
+      waiting = true;
+      setTimeout(look, 250);
+    });
+    watcher.observe(root, { childList: true, subtree: true });
+    look();
+  }
+  watchText(rustTube.hideByText);
 
   // Shake hands with the picture servers now, not when the first picture is due.
   for (const href of ["https://i.ytimg.com", "https://yt3.ggpht.com"]) {
