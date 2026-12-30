@@ -1,5 +1,5 @@
 // Builds the extension: node tools/build.mjs
-// Leaves dist/rusttube-<version>.xpi and, for Mozilla's reviewers, the source.
+// Leaves dist/pinchyplay-<version>.xpi and, for Mozilla's reviewers, the source.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, utimesSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
@@ -31,7 +31,7 @@ const files = readdirSync(copy, { recursive: true, withFileTypes: true })
   .map((entry) => join(entry.parentPath, entry.name).slice(copy.length + 1))
   .sort();
 for (const file of files) utimesSync(join(copy, file), 946684800, 946684800);
-run("zip", ["-q", "-X", "-9", join(dist, `rusttube-${version}.xpi`), ...files], {
+run("zip", ["-q", "-X", "-9", join(dist, `pinchyplay-${version}.xpi`), ...files], {
   cwd: copy,
   env: { ...process.env, TZ: "UTC" },
 });
@@ -40,6 +40,6 @@ rmSync(copy, { recursive: true });
 // Inside the unpacked source there is no git, and no need to pack it again.
 if (existsSync(join(root, ".git"))) {
   const source = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { cwd: root }).toString().trim().split("\n");
-  run("zip", ["-q", "-X", "-9", join(dist, `rusttube-${version}-source.zip`), ...source]);
+  run("zip", ["-q", "-X", "-9", join(dist, `pinchyplay-${version}-source.zip`), ...source]);
 }
-console.log(`Built RustTube ${version}`);
+console.log(`Built PinchyPlay ${version}`);

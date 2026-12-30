@@ -71,7 +71,7 @@ async function restyle(tab) {
   try {
     await browser.tabs.sendMessage(tab, pageState());
   } catch {
-    // Nobody there: the page is older than RustTube, or was opened while it was off.
+    // Nobody there: the page is older than PinchyPlay, or was opened while it was off.
     if (!css) return;
     for (const script of pageScripts()) await browser.tabs.executeScript(tab, { ...script, runAt: "document_start" });
   }
@@ -139,7 +139,7 @@ async function takeColorFrom(id) {
     if (id === lastVideo && wantsVideoColor()) await change({ video: color });
   } catch (error) {
     if (id === lastVideo) lastVideo = undefined;
-    console.warn("RustTube could not read the thumbnail, the color stays.", error);
+    console.warn("PinchyPlay could not read the thumbnail, the color stays.", error);
   }
 }
 
@@ -235,7 +235,7 @@ async function start() {
 }
 
 // If anything goes wrong here, YouTube simply stays the way it is.
-const ready = start().catch((error) => console.error("RustTube could not start.", error));
+const ready = start().catch((error) => console.error("PinchyPlay could not start.", error));
 
 // Firefox can open YouTube before the engine is ready, right after it starts.
 // That one page waits a moment, instead of showing the old look first.

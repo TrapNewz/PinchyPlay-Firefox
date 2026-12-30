@@ -1,7 +1,7 @@
-# Why RustTube is built this way
+# Why PinchyPlay is built this way
 
 ## The rule behind everything
-YouTube must never wait for RustTube. The engine works in the background page, before YouTube is opened. A page only gets the finished result: one stylesheet, one small script, and the scriptlets.
+YouTube must never wait for PinchyPlay. The engine works in the background page, before YouTube is opened. A page only gets the finished result: one stylesheet, one small script, and the scriptlets.
 
 ## Decisions
 
@@ -25,7 +25,7 @@ YouTube must never wait for RustTube. The engine works in the background page, b
 
 **uBlock's scriptlets, not only its addresses.** YouTube's ads come from the same addresses as its videos. uBlock takes them out with scriptlets that remove ads from the page's data. They are included unchanged in `extension/ublock/`.
 
-**`cap_html_filtering` is off.** uBlock can also rewrite replies while they come in, which holds the page back. Its lists have a part for browsers without that, and RustTube uses it.
+**`cap_html_filtering` is off.** uBlock can also rewrite replies while they come in, which holds the page back. Its lists have a part for browsers without that, and PinchyPlay uses it.
 
 **Lists are thinned out.** Of 181,000 rules, 7,800 can match on YouTube. `filters.rs` keeps those, so the blocker is ready in milliseconds. Left out:
 - rules for addresses YouTube does not talk to, or for other websites

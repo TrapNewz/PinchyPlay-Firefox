@@ -13,7 +13,7 @@
   const attach = () => {
     const sheets = page.document.adoptedStyleSheets;
     if (sheets.includes(sheet)) return;
-    // An update of RustTube leaves the older sheet behind.
+    // An update of PinchyPlay leaves the older sheet behind.
     for (let i = sheets.length - 1; i >= 0; i--) if (sheets[i].rustTube) sheets.splice(i, 1);
     sheets.push(sheet);
   };
@@ -60,7 +60,7 @@
   }
   watchText(rustTube.hideByText);
 
-  // YouTube's color variables have scrambled names. If the ones RustTube knows
+  // YouTube's color variables have scrambled names. If the ones PinchyPlay knows
   // are gone, YouTube was updated: read the new ones from its stylesheets.
   const checkNames = () => {
     if (getComputedStyle(root).getPropertyValue(rustTube.probe)) return;

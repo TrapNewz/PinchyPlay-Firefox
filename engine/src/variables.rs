@@ -69,8 +69,8 @@ impl Variable {
     }
 }
 
-/// Keeps the variables RustTube changes. The first one is a `probe`: YouTube
-/// sets it and RustTube does not, so if it is gone, the names are new.
+/// Keeps the variables PinchyPlay changes. The first one is a `probe`: YouTube
+/// sets it and PinchyPlay does not, so if it is gone, the names are new.
 pub fn learn(all: Vec<Variable>) -> Vec<Variable> {
     let (known, other): (Vec<_>, Vec<_>) = all
         .into_iter()
@@ -85,7 +85,7 @@ pub fn learn(all: Vec<Variable>) -> Vec<Variable> {
     }
 }
 
-/// The declarations that give YouTube's variables RustTube's colors.
+/// The declarations that give YouTube's variables PinchyPlay's colors.
 pub fn css(variables: &[Variable]) -> String {
     variables.iter().fold(String::new(), |mut css, variable| {
         if let Some(role) = variable.role() {

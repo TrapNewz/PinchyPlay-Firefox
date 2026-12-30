@@ -1,4 +1,4 @@
-//! RustTube's engine. It runs as WebAssembly in the extension's background page
+//! PinchyPlay's engine. It runs as WebAssembly in the extension's background page
 //! and does everything that needs thinking: colours, motion, the stylesheet, and
 //! the decision about each request.
 //!

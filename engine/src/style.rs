@@ -23,7 +23,7 @@ const SHORTS: &str = include_str!("style/shorts.css");
 const OFFSCREEN: &str = include_str!("style/offscreen.css");
 const GLOW: &str = include_str!("style/glow.css");
 
-/// The stylesheet for YouTube. Empty when RustTube is switched off. `ads` are
+/// The stylesheet for YouTube. Empty when PinchyPlay is switched off. `ads` are
 /// the selectors from the filter lists.
 pub fn page(settings: &Settings, youtube: &[Variable], ads: &[String]) -> String {
     if !settings.on {

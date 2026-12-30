@@ -360,7 +360,7 @@ test("a fresh Firefox: early connections, and no movement for people who asked f
     site.forget();
     await calm.go(`${HOME}?n=0`);
     await calm.until("return document.readyState === 'complete'", "the page");
-    // This page has no pictures, so only RustTube can have asked for these.
+    // This page has no pictures, so only PinchyPlay can have asked for these.
     for (const host of ["i.ytimg.com", "yt3.ggpht.com"]) {
       assert.ok(site.connections.includes(host), `${host} is not among ${site.connections}`);
     }

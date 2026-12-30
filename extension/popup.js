@@ -156,6 +156,6 @@ dark.addEventListener("change", () => change({}));
 
 browser.runtime.sendMessage("popup").then((state) => {
   if (state) show(state);
-  else document.body.replaceChildren("RustTube could not start. Turn it off and on again in Firefox's add-ons.");
+  else document.body.replaceChildren("PinchyPlay could not start. Turn it off and on again in Firefox's add-ons.");
   document.body.setAttribute("ready", "");
 });

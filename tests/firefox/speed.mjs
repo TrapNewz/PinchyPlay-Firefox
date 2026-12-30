@@ -1,4 +1,4 @@
-// How long Firefox works on a long page, with and without RustTube:
+// How long Firefox works on a long page, with and without PinchyPlay:
 //   node tests/firefox/speed.mjs [videos on the page]
 // The page is the pretend YouTube. It shows what skipping off-screen videos
 // saves; it cannot say how many seconds the real site takes.
@@ -58,9 +58,9 @@ try {
   // In turns, so that a computer that is busy for a moment slows down all of them.
   const ways = {
     "YouTube alone": { on: false },
-    RustTube: { on: true, skipOffscreen: true, motion: "expressive" },
-    "RustTube, no animation": { on: true, skipOffscreen: true, motion: "off" },
-    "RustTube, drawing everything": { on: true, skipOffscreen: false, motion: "expressive" },
+    PinchyPlay: { on: true, skipOffscreen: true, motion: "expressive" },
+    "PinchyPlay, no animation": { on: true, skipOffscreen: true, motion: "off" },
+    "PinchyPlay, drawing everything": { on: true, skipOffscreen: false, motion: "expressive" },
   };
   for (let round = 0; round < 6; round++) {
     for (const [name, settings] of Object.entries(ways)) {
@@ -69,7 +69,7 @@ try {
     }
   }
   const ms = (name, pick) => `${median(runs[name].map(pick)).toFixed(1)} ms`;
-  console.log(`${videos} videos on the page, middle of ${runs.RustTube.length} runs`);
+  console.log(`${videos} videos on the page, middle of ${runs.PinchyPlay.length} runs`);
   console.table(
     Object.fromEntries(
       Object.keys(ways).map((name) => [

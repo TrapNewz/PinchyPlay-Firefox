@@ -42,7 +42,7 @@ async function updateLists(engine, { now = false } = {}) {
   const results = await Promise.allSettled(due.map((id) => updateList(engine, id)));
   if (due.length) await browser.storage.local.set({ lists });
   const failed = results.filter(({ status }) => status === "rejected");
-  for (const { reason } of failed) console.warn("RustTube keeps the filters it has:", reason);
+  for (const { reason } of failed) console.warn("PinchyPlay keeps the filters it has:", reason);
   return { changed: results.some(({ value }) => value), failed: failed.length > 0 };
 }
 
@@ -114,7 +114,7 @@ async function scriptletCode(calls) {
   for (const call of calls) {
     const [token, ...values] = split(call);
     const scriptlet = known.get(`${token}.js`);
-    // Newer than the scriptlets that came with this version of RustTube.
+    // Newer than the scriptlets that came with this version of PinchyPlay.
     if (!scriptlet) continue;
     const { functions, runs } = worlds[scriptlet.world ?? "MAIN"];
     need(scriptlet, functions);
