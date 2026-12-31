@@ -2,7 +2,7 @@
 
 # PinchyPlay for Firefox
 
-Called RustTube until 0.1.2. There are also apps with the same name for [iPhone and Android](https://github.com/TrapNewz/RustTube-Mobile) and [Apple TV](https://github.com/TrapNewz/PinchyPlay-TV).
+Called RustTube until 0.1.2. There are also apps with the same name for [iPhone and Android](https://github.com/TrapNewz/PinchyPlay) and [Apple TV](https://github.com/TrapNewz/PinchyPlay-TV).
 
 A Firefox extension that makes YouTube lighter to load, takes the ads out, and gives it a clean, animated look in Google's Material style. The engine is written in Rust and runs as WebAssembly.
 
