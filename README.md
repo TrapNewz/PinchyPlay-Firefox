@@ -1,6 +1,8 @@
 <img src="extension/icon.svg" width="96" alt="A crab with a play button for a body">
 
-# RustTube
+# PinchyPlay for Firefox
+
+Called RustTube until 0.1.2. There are also apps with the same name for [iPhone and Android](https://github.com/TrapNewz/RustTube-Mobile) and [Apple TV](https://github.com/TrapNewz/PinchyPlay-TV).
 
 A Firefox extension that makes YouTube lighter to load, takes the ads out, and gives it a clean, animated look in Google's Material style. The engine is written in Rust and runs as WebAssembly.
 
@@ -31,7 +33,7 @@ It also connects to YouTube's picture servers early, and Google's font comes wit
 
 Time Firefox 162 needs to lay the page out:
 
-| | YouTube alone | With RustTube |
+| | YouTube alone | With PinchyPlay |
 | --- | --- | --- |
 | Resizing a long page of search results (227 entries) | 53 ms | 9 ms |
 | Opening a page with 300 videos | 26 ms | 20 ms |
@@ -48,8 +50,8 @@ To try it: open `about:debugging#/runtime/this-firefox`, choose "Load Temporary 
 It is free.
 
 1. Sign in at [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) and choose "Submit a New Add-on". "On this site" lists it for everyone. "On your own" only signs it, so that it can be installed for good.
-2. Upload `rusttube-<version>.xpi`.
-3. When asked whether you use tools that generate code, answer yes and upload `rusttube-<version>-source.zip`. The engine is compiled, so reviewers need it.
+2. Upload `pinchyplay-<version>.xpi`.
+3. When asked whether you use tools that generate code, answer yes and upload `pinchyplay-<version>-source.zip`. The engine is compiled, so reviewers need it.
 4. For the next version, raise `version` in `extension/manifest.json` first. Mozilla takes each number once.
 
 ## Build

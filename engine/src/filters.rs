@@ -23,7 +23,7 @@ const HOSTS: [&str; 6] = [
     "googleadservices.com",
 ];
 
-/// What RustTube tells uBlock's lists about itself. Rewriting replies as they
+/// What PinchyPlay tells uBlock's lists about itself. Rewriting replies as they
 /// come in (`cap_html_filtering`) would hold the page back, so it is not among
 /// these. The lists have scriptlets that do the same job without the wait.
 const TRUE_HERE: [&str; 2] = ["env_firefox", "ext_ublock"];

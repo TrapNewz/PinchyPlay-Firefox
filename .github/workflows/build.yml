@@ -25,5 +25,5 @@ jobs:
         run: FIREFOX="$(readlink -f "$(which firefox)")" node --test tests/firefox/rusttube.test.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: rusttube
+          name: pinchyplay
           path: dist/
